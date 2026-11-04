@@ -1,0 +1,42 @@
+{
+  "raw_samples": 12000,
+  "after_clean_samples": 9881,
+  "removed_samples": 2119,
+  "removed_detail": {
+    "short_text": 1,
+    "duplicates": 2117,
+    "duplicate_conflict_groups": 37
+  },
+  "split_sizes": {
+    "train": 8233,
+    "valid": 839,
+    "test": 809
+  },
+  "label_dist": {
+    "test": {
+      "正面": 481,
+      "负面": 328
+    },
+    "train": {
+      "正面": 4353,
+      "负面": 3880
+    },
+    "valid": {
+      "正面": 487,
+      "负面": 352
+    }
+  },
+  "char_len": {
+    "mean": 106.4,
+    "median": 75.0,
+    "p90": 186.0,
+    "max": 1976,
+    "min": 4
+  },
+  "token_len": {
+    "mean": 36.37,
+    "p90": 63.0,
+    "max": 632
+  },
+  "vocab_size_raw": 37951
+}
