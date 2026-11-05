@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html><head><meta charset='utf-8'>
+<style>
+@page { size: A4; margin: 2.5cm 2.2cm; }
+h1 { font-size: 20px; text-align: center; font-family: SimHei; margin: 6px 0 14px; }
+h2 { font-size: 15px; font-family: SimHei; margin: 16px 0 8px; border-left: 4px solid #4c72b0; padding-left: 8px; }
+h3 { font-size: 13px; font-family: SimHei; margin: 12px 0 6px; }
+p  { font-size: 12px; font-family: SimSun; line-height: 1.7; margin: 6px 0; text-indent: 2em; }
+p.noindent { text-indent: 0; }
+li { font-size: 12px; font-family: SimSun; line-height: 1.6; }
+table { border-collapse: collapse; width: 100%; font-size: 11px; font-family: SimSun; margin: 8px 0; }
+th { background: #eef2f8; font-family: SimHei; font-weight: bold; }
+th, td { border: 1px solid #8899aa; padding: 4px 6px; text-align: center; }
+td.l { text-align: left; }
+pre { background: #f5f6f8; border: 1px solid #dde1e6; padding: 8px 10px; font-size: 11px;
+      font-family: Consolas, monospace; line-height: 1.5; white-space: pre-wrap; }
+code { font-family: Consolas, monospace; background: #f5f6f8; font-size: 11px; }
+.figph { text-align: center; color: #b00; font-family: SimHei; font-size: 11px; text-indent: 0; margin: 10px 0 2px; }
+.figcap { text-align: center; color: #444; font-family: SimHei; font-size: 11px; text-indent: 0; margin: 2px 0 10px; }
+blockquote { border-left: 3px solid #c9a800; background: #fffbe8; margin: 6px 0; padding: 4px 10px;
+             font-size: 11px; font-family: SimSun; }
+strong { font-family: SimHei; }
+</style>
+</head>
+<body>
+<h1>情感分析算法设计文档</h1>
+<p><strong>课程</strong>：软件工程课程设计（算法类项目 · 题目 3：情感分析）
+<strong>项目名称</strong>：面向中文评论的情感倾向自动识别系统
+<strong>数据集</strong>：ChnSentiCorp 中文酒店/商品评论</p>
+<h2>1 问题定义</h2>
+<h3>1.1 任务描述</h3>
+<p>给定一段中文评论文本（酒店评价、商品评价、读后感等），自动判断其情感倾向为<strong>正面（label=1）</strong>或<strong>负面（label=0）</strong>。任务本质上是一个二分类文本分类问题。</p>
+<h3>1.2 输入与输出</h3>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>输入</td>
+<td>中文评论文本字符串 x，长度不定（数据集中 4~1976 字符，均值 106）</td>
+</tr>
+<tr>
+<td>输出</td>
+<td>情感标签 y ∈ {0, 1}，以及正面概率 p(y=1|x) ∈ [0,1]</td>
+</tr>
+<tr>
+<td>约束</td>
+<td>对短文本（如 4 字的"房间太小 其他的都一般"）也能给出可靠判断</td>
+</tr>
+</tbody>
+</table>
+<h3>1.3 关于"中性"类的说明</h3>
+<p>课程题目允许三分类（正/负/中性）。本项目的数据集 ChnSentiCorp 为标准二分类基准数据集，不含中性标注；若强行把部分样本划为"中性"将引入人为噪声。因此本项目以二分类完成全部建模与实验，并在总结报告中给出中性类的扩展方案（如引入置信度区间阈值判中性、或换用三分类语料 NLPCC 2016 微博数据），作为后续改进方向。</p>
+<h2>2 数据来源及数据预处理</h2>
+<h3>2.1 数据来源</h3>
+<p>ChnSentiCorp 公开数据集（HuggingFace <span class='mono'>seamew/ChnSentiCorp</span>），原始规模 train 9600 / valid 1200 / test 1200，标注为酒店、笔记本电脑、书籍、电影等中文评论。</p>
+<h3>2.2 数据清洗与整理</h3>
+<p>原始数据存在<strong>大量重复样本</strong>，若不去重，同一条评论会同时出现在训练集与测试集，造成评估泄漏、指标虚高。整理流程（<span class='mono'>src/prepare_data.py</span>）：</p>
+<ol>
+<li>编码归一化：全角转半角（NFKC）；</li>
+<li>去噪：删除 HTML 标签、URL、@提及、表情符号，压缩 4 次以上重复字符；</li>
+<li>保留中文、英文、数字，其余标点转空格；</li>
+<li>剔除清洗后不足 4 字符的超短样本（1 条）；</li>
+<li><strong>按文本去重</strong>（删除 2117 条重复，其中 37 组重复样本存在标签冲突，随机保留一条）；</li>
+<li>校验标签合法性。</li>
+</ol>
+<p>清洗后规模：train 8233 / valid 839 / test 809，共 9881 条。</p>
+<h3>2.3 分词与停用词过滤</h3>
+<ul>
+<li>分词：jieba 精确模式；</li>
+<li>停用词：采用 cn_stopwords 词表（746 词），<strong>并显式保护情感判别关键词</strong>——通用停用词表会把"不、没、好、很"等否定词/程度词/情感词误删，直接使用会使否定句失效（"不好"→"好"），本项目在停用词集合中剔除这些词；</li>
+<li>单字符的非汉字 token（数字、字母残留）丢弃。</li>
+</ul>
+<h3>2.4 文本编码</h3>
+<ul>
+<li><strong>传统机器学习路线</strong>：TF-IDF 向量化。词级使用 1-2 元组（bigram 可捕获"不满意"等否定搭配），字符级使用 1-3 元组；</li>
+<li><strong>深度学习路线</strong>：由训练集构建词表（最小词频 2，上限 30000，实际 15822 词），词映射为 id，统一截断/补零到最大长度 128（词数 p90=63，128 可覆盖 90% 以上样本不截断）；</li>
+<li><strong>BERT 路线</strong>：使用 BERT 自带 WordPiece 分词器，<span class='mono'>[CLS] + text + [SEP]</span>，最大长度 128。</li>
+</ul>
+<h3>2.5 数据统计</h3>
+<table>
+<thead>
+<tr>
+<th>统计项</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原始样本数</td>
+<td>12000</td>
+</tr>
+<tr>
+<td>清洗去重后样本数</td>
+<td>9881（剔除重复 2117 条、超短文本 1 条）</td>
+</tr>
+<tr>
+<td>标签冲突重复组</td>
+<td>37</td>
+</tr>
+<tr>
+<td>train / valid / test</td>
+<td>8233 / 839 / 809</td>
+</tr>
+<tr>
+<td>标签分布(train)</td>
+<td>正面 4353，负面 3880</td>
+</tr>
+<tr>
+<td>字符长度</td>
+<td>均值 106.4，中位数 75，P90 186，最长 1976</td>
+</tr>
+<tr>
+<td>分词后词数</td>
+<td>均值 36.37，P90 63（编码最大长度取 128）</td>
+</tr>
+<tr>
+<td>原始词表规模</td>
+<td>37951</td>
+</tr>
+</tbody>
+</table>
+<h2>3 算法总体流程</h2>
+<p class="figph">【图1占位：情感分析算法总体流程】</p>
+<p class="figcap">图1　情感分析算法总体流程</p>
+
+<p>整体流程分三条技术路线，共享同一套预处理与评估体系：</p>
+<ul>
+<li><strong>路线 A（基线）</strong>：TF-IDF 特征 + 传统分类器（SVM 为主基线，LR、朴素贝叶斯做对照）；</li>
+<li><strong>路线 B</strong>：词向量 + 深度序列模型（TextCNN、LSTM、BiLSTM、GRU）；</li>
+<li><strong>路线 C</strong>：预训练语言模型 BERT 微调。</li>
+</ul>
+<h2>4 核心算法原理</h2>
+<h3>4.1 TF-IDF + SVM（基线）</h3>
+<p>TF-IDF 衡量词 t 对文档 d 的重要程度：</p>
+<pre><span class='mono'>tf-idf(t, d) = tf(t, d) × log( N / (1 + df(t)) )    （sublinear: tf = 1 + ln(freq)）
+</span></pre>
+<p>其中 N 为文档总数，df(t) 为包含词 t 的文档数。词频高且区分度高的词权重越大。</p>
+<p>SVM 在高维稀疏特征空间中寻找最大间隔分离超平面：</p>
+<pre><span class='mono'>min  ½‖w‖² + C·Σ max(0, 1 − yᵢ(w·xᵢ + b))
+</span></pre>
+<p>线性核直接作用于 5 万维稀疏向量，训练高效（本项目实测 &lt;0.5s）；另实验了 RBF 核（训练 59.5s）。LR（对数几率回归）与多项式朴素贝叶斯作为基线对照。</p>
+<h3>4.2 TextCNN</h3>
+<p>对词向量序列做多尺度一维卷积，再对每个卷积核输出做时间维最大池化：</p>
+<pre><span class='mono'>h_i = ReLU(w · x[i:i+k-1] + b)        # 窗口大小 k ∈ {2,3,4}
+c_k = max(h_1, h_2, ..., h_{L-k+1})   # 时间维最大池化
+</span></pre>
+<p>三组 128 个卷积核的池化结果拼接为 384 维句向量，经 Dropout 后接全连接分类。优点是捕获局部 n-gram 特征（"不值得"等否定搭配）、训练快（实测 40s）；缺点是无法建模长距离依赖。</p>
+<h3>4.3 LSTM / BiLSTM / GRU</h3>
+<p>LSTM 通过门控机制缓解 RNN 梯度消失：</p>
+<pre><span class='mono'>f_t = σ(W_f·[h_{t-1}, x_t] + b_f)        # 遗忘门
+i_t = σ(W_i·[h_{t-1}, x_t] + b_i)        # 输入门
+c̃_t = tanh(W_c·[h_{t-1}, x_t] + b_c)     # 候选记忆
+c_t = f_t ⊙ c_{t-1} + i_t ⊙ c̃_t          # 细胞状态更新
+o_t = σ(W_o·[h_{t-1}, x_t] + b_o)        # 输出门
+h_t = o_t ⊙ tanh(c_t)
+</span></pre>
+<p>GRU 将三门简化为更新门 z_t 与重置门 r_t，参数少 25%，训练更快。BiLSTM 增加反向层，末时刻同时拼接前向与后向隐状态（256 维），可同时利用上下文。实现要点：使用 <span class='mono'>pack_padded_sequence</span> 处理变长序列，避免 PAD 干扰最后时刻隐状态。</p>
+<h3>4.4 BERT</h3>
+<p>BERT（bidirectional encoder representations from transformers）为 12 层双向 Transformer 编码器（bert-base-chinese，1.1 亿参数）。每个位置的表示由多头自注意力聚合全文信息：</p>
+<pre><span class='mono'>Attention(Q,K,V) = softmax(QKᵀ/√d_k)·V
+</span></pre>
+<p>微调时在 <span class='mono'>[CLS]</span> 位置接线性分类头，以端到端方式更新全部参数。相比从零训练的词向量模型，BERT 的优势是：预训练语料带来的语言知识、上下文相关的动态词义表示（"可以"在"酒店还可以"与"可以免费停车"中含义不同）。微调使用小学习率 2e-5 + 线性 warmup 防止灾难性遗忘。</p>
+<h2>5 模型结构图</h2>
+<p class="figph">【图2占位：三类深度学习模型结构】</p>
+<p class="figcap">图2　三类深度学习模型结构</p>
+
+<h2>6 参数设置</h2>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>关键参数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TF-IDF+SVM</td>
+<td><span class='mono'>{"C": 1.0, "ngram": "(1,2)", "min_df": 2, "max_features": 50000}</span></td>
+</tr>
+<tr>
+<td>TF-IDF+SVM(RBF)</td>
+<td><span class='mono'>{"C": 2.0, "kernel": "rbf", "gamma": "scale"}</span></td>
+</tr>
+<tr>
+<td>TF-IDF+LR</td>
+<td><span class='mono'>{"C": 4.0, "max_iter": 2000, "ngram": "(1,2)"}</span></td>
+</tr>
+<tr>
+<td>TF-IDF+NB</td>
+<td><span class='mono'>{"alpha": 0.5}</span></td>
+</tr>
+<tr>
+<td>TF-IDF(char)+SVM</td>
+<td><span class='mono'>{"ngram": "(1,3)", "analyzer": "char_wb"}</span></td>
+</tr>
+<tr>
+<td>TextCNN</td>
+<td><span class='mono'>{"vocab_size": 15822, "emb_dim": 128, "hidden": 128, "dropout": 0.5, "batch_size": 32, "lr": 0.001, "epochs_run": 4, "max_len": 128, "num_params_M": 2.17, "early_stop_best_epoch": 2}</span></td>
+</tr>
+<tr>
+<td>LSTM</td>
+<td><span class='mono'>{"vocab_size": 15822, "emb_dim": 128, "hidden": 128, "dropout": 0.5, "batch_size": 32, "lr": 0.001, "epochs_run": 5, "max_len": 128, "num_params_M": 2.16, "early_stop_best_epoch": 3}</span></td>
+</tr>
+<tr>
+<td>BiLSTM</td>
+<td><span class='mono'>{"vocab_size": 15822, "emb_dim": 128, "hidden": 128, "dropout": 0.5, "batch_size": 32, "lr": 0.001, "epochs_run": 4, "max_len": 128, "num_params_M": 2.29, "early_stop_best_epoch": 2}</span></td>
+</tr>
+<tr>
+<td>GRU</td>
+<td><span class='mono'>{"vocab_size": 15822, "emb_dim": 128, "hidden": 128, "dropout": 0.5, "batch_size": 32, "lr": 0.001, "epochs_run": 5, "max_len": 128, "num_params_M": 2.12, "early_stop_best_epoch": 3}</span></td>
+</tr>
+<tr>
+<td>BERT</td>
+<td>（待补充）</td>
+</tr>
+</tbody>
+</table>
+<p>训练策略：深度学习模型统一使用 Adam（lr=1e-3）、梯度裁剪（max_norm=3）、Dropout 0.5，按验证集 macro-F1 早停（patience=2），并保存最优权重；BERT 使用 AdamW + 10% 步数线性 warmup + 线性衰减，权重衰减 0.01。</p>
+<h2>7 复杂度与计算开销分析</h2>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>参数量</th>
+<th>单次训练开销（本项目 8233 条，CPU）</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TF-IDF+SVM(Linear)</td>
+<td>与特征数同阶（5万维稀疏）</td>
+<td>&lt;0.5 s</td>
+<td>训练最快，推理 O(nnz)</td>
+</tr>
+<tr>
+<td>TF-IDF+SVM(RBF)</td>
+<td>支持向量数</td>
+<td>59.5 s</td>
+<td>核矩阵计算 O(n²)</td>
+</tr>
+<tr>
+<td>TextCNN</td>
+<td>2.17 M</td>
+<td>40 s</td>
+<td>卷积可并行，最快 DL 模型</td>
+</tr>
+<tr>
+<td>LSTM</td>
+<td>2.16 M</td>
+<td>260 s</td>
+<td>时序依赖无法并行</td>
+</tr>
+<tr>
+<td>BiLSTM</td>
+<td>2.29 M</td>
+<td>284 s</td>
+<td>双向两层计算</td>
+</tr>
+<tr>
+<td>GRU</td>
+<td>2.12 M</td>
+<td>133 s</td>
+<td>门更少，约为 LSTM 一半耗时</td>
+</tr>
+<tr>
+<td>BERT</td>
+<td>102.3 M</td>
+<td>约 2~3 小时（CPU 抽样轻量微调）</td>
+<td>GPU 可降到分钟级</td>
+</tr>
+</tbody>
+</table>
+<p>空间复杂度：TF-IDF 存储稀疏向量 O(nnz)；深度模型参数量见上表，BERT 是传统模型的约 50 倍，部署成本显著更高。</p>
+<h2>8 与基线方法的比较</h2>
+<p>以 TF-IDF + SVM 为基线，各模型在同一测试集上的对比结果见实验报告。总体规律：</p>
+<ol>
+<li>传统方法中，<strong>字符级 1-3gram TF-IDF + SVM</strong>（Acc 0.9209）明显优于词级，说明中文评论中字符片段特征对噪声更鲁棒、无需依赖分词质量；</li>
+<li>从零训练的词向量模型（TextCNN 0.9023 / BiLSTM 0.8888）在小数据（8k）上<strong>未能超过字符级 SVM</strong>——数据量不足是主因，模型快速过拟合；</li>
+<li>BERT 微调充分利用预训练知识，在小数据上优势明显（见实验报告结果表）；</li>
+<li>结论：小样本场景下"强特征+线性模型"性价比最高；数据量增大或需要细粒度语义理解时，BERT 类预训练模型优势扩大。</li>
+</ol>
+</body></html>

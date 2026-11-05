@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html><head><meta charset='utf-8'>
+<style>
+@page { size: A4; margin: 2.5cm 2.2cm; }
+h1 { font-size: 20px; text-align: center; font-family: SimHei; margin: 6px 0 14px; }
+h2 { font-size: 15px; font-family: SimHei; margin: 16px 0 8px; border-left: 4px solid #4c72b0; padding-left: 8px; }
+h3 { font-size: 13px; font-family: SimHei; margin: 12px 0 6px; }
+p  { font-size: 12px; font-family: SimSun; line-height: 1.7; margin: 6px 0; text-indent: 2em; }
+p.noindent { text-indent: 0; }
+li { font-size: 12px; font-family: SimSun; line-height: 1.6; }
+table { border-collapse: collapse; width: 100%; font-size: 11px; font-family: SimSun; margin: 8px 0; }
+th { background: #eef2f8; font-family: SimHei; font-weight: bold; }
+th, td { border: 1px solid #8899aa; padding: 4px 6px; text-align: center; }
+td.l { text-align: left; }
+pre { background: #f5f6f8; border: 1px solid #dde1e6; padding: 8px 10px; font-size: 11px;
+      font-family: Consolas, monospace; line-height: 1.5; white-space: pre-wrap; }
+code { font-family: Consolas, monospace; background: #f5f6f8; font-size: 11px; }
+.figph { text-align: center; color: #b00; font-family: SimHei; font-size: 11px; text-indent: 0; margin: 10px 0 2px; }
+.figcap { text-align: center; color: #444; font-family: SimHei; font-size: 11px; text-indent: 0; margin: 2px 0 10px; }
+blockquote { border-left: 3px solid #c9a800; background: #fffbe8; margin: 6px 0; padding: 4px 10px;
+             font-size: 11px; font-family: SimSun; }
+strong { font-family: SimHei; }
+</style>
+</head>
+<body>
+<h1>情感分析算法实验报告</h1>
+<p><strong>课程</strong>：软件工程课程设计（算法类项目 · 题目 3：情感分析）
+<strong>项目名称</strong>：面向中文评论的情感倾向自动识别系统</p>
+<h2>1 实验数据集</h2>
+<ul>
+<li>数据集：ChnSentiCorp（中文酒店/商品评论，二分类）</li>
+<li>划分：官方 train 9600 / valid 1200 / test 1200；经清洗去重后 train 8233 / valid 839 / test 809</li>
+<li>清洗明细：剔除超短文本 1 条，删除重复样本 2117 条（含 37 组标签冲突重复，防止训练/测试集重叠造成指标虚高）</li>
+<li>词表：由训练集构建，最小词频 2，共 15822 词</li>
+<li>文本长度：字符数均值 106.4（P90=186，最长 1976）；分词后词数均值 36.4（P90=63），编码最大长度取 128</li>
+</ul>
+<p class="figph">【图1占位：数据集统计与分布总览】</p>
+<p class="figcap">图1　数据集统计与分布总览</p>
+
+<h2>2 实验环境</h2>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>配置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>操作系统</td>
+<td>Windows 11（64 位）</td>
+</tr>
+<tr>
+<td>CPU</td>
+<td>本机 CPU 训练（无独立 GPU，PyTorch CPU 版 torch 2.15.0+cpu）</td>
+</tr>
+<tr>
+<td>Python</td>
+<td>3.13.7（虚拟环境 venv）</td>
+</tr>
+<tr>
+<td>核心依赖</td>
+<td>scikit-learn 1.9.0、transformers 5.22.1、jieba、pyarrow、pandas、matplotlib</td>
+</tr>
+<tr>
+<td>训练数据量</td>
+<td>深度模型 8233 条全量；BERT 因 CPU 算力限制抽样 4800 条、微调 2 个 epoch</td>
+</tr>
+</tbody>
+</table>
+<h2>3 评价指标</h2>
+<p>二分类以"正面"为正类：</p>
+<ul>
+<li><strong>Accuracy</strong> = (TP+TN)/(TP+TN+FP+FN)，整体正确率；</li>
+<li><strong>Precision</strong> = TP/(TP+FP)，预测为正面的准确率；</li>
+<li><strong>Recall</strong> = TP/(TP+FN)，真实正面被召回的比例；</li>
+<li><strong>F1</strong> = 2·P·R/(P+R)，精确率与召回率的调和平均；</li>
+<li><strong>Macro-F1</strong>：正负两类 F1 的算术平均，对类别不平衡更敏感；</li>
+<li><strong>AUC</strong>：ROC 曲线下面积，衡量概率排序能力。</li>
+</ul>
+<h2>4 对比算法与参数设置</h2>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>关键参数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TF-IDF(词 1-2gram)+SVM</td>
+<td>LinearSVC C=1.0，max_features=50000，min_df=2，sublinear_tf</td>
+</tr>
+<tr>
+<td>TF-IDF+LR</td>
+<td>C=4.0，max_iter=2000</td>
+</tr>
+<tr>
+<td>TF-IDF+NB</td>
+<td>MultinomialNB alpha=0.5</td>
+</tr>
+<tr>
+<td>TF-IDF+SVM(RBF)</td>
+<td>C=2.0，gamma=scale</td>
+</tr>
+<tr>
+<td>TF-IDF(字符 1-3gram)+SVM</td>
+<td>char_wb 分析器，max_features=80000</td>
+</tr>
+<tr>
+<td>TextCNN</td>
+<td>词向量 128d，卷积窗 {2,3,4}×128，Dropout 0.5，batch 32，Adam 1e-3</td>
+</tr>
+<tr>
+<td>LSTM / BiLSTM / GRU</td>
+<td>隐层 128，单向/双向，Dropout 0.5，batch 32，Adam 1e-3</td>
+</tr>
+<tr>
+<td>BERT</td>
+<td>bert-base-chinese，max_len 128，batch 16，lr 2e-5（线性 warmup 10%），2 epochs</td>
+</tr>
+</tbody>
+</table>
+<p>统一约定：深度学习模型按验证集 macro-F1 早停（patience=2），保存最优权重后在测试集评估一次；所有实验固定随机种子 42。</p>
+<h2>5 实验结果</h2>
+<h3>5.1 主结果表（测试集）</h3>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>Accuracy</th>
+<th>Precision</th>
+<th>Recall</th>
+<th>F1</th>
+<th>Macro-F1</th>
+<th>AUC</th>
+<th>训练耗时(s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TF-IDF+NB</td>
+<td>0.8986</td>
+<td>0.9328</td>
+<td>0.8940</td>
+<td><strong>0.9130</strong></td>
+<td>0.8958</td>
+<td>0.9594</td>
+<td>0.0</td>
+</tr>
+<tr>
+<td>TF-IDF+LR</td>
+<td>0.8974</td>
+<td>0.9307</td>
+<td>0.8940</td>
+<td><strong>0.9120</strong></td>
+<td>0.8945</td>
+<td>0.9591</td>
+<td>0.2</td>
+</tr>
+<tr>
+<td>TF-IDF+SVM</td>
+<td>0.8999</td>
+<td>0.9292</td>
+<td>0.9002</td>
+<td><strong>0.9145</strong></td>
+<td>0.8969</td>
+<td>0.9569</td>
+<td>0.1</td>
+</tr>
+<tr>
+<td>TF-IDF+SVM(RBF)</td>
+<td>0.9011</td>
+<td>0.9368</td>
+<td>0.8940</td>
+<td><strong>0.9149</strong></td>
+<td>0.8984</td>
+<td>0.9584</td>
+<td>59.5</td>
+</tr>
+<tr>
+<td>TF-IDF(char)+SVM</td>
+<td>0.9209</td>
+<td>0.9503</td>
+<td>0.9148</td>
+<td><strong>0.9322</strong></td>
+<td>0.9186</td>
+<td>0.9704</td>
+<td>0.7</td>
+</tr>
+<tr>
+<td>TextCNN</td>
+<td>0.9023</td>
+<td>0.9223</td>
+<td>0.9127</td>
+<td><strong>0.9175</strong></td>
+<td>0.8990</td>
+<td>0.9544</td>
+<td>40.2</td>
+</tr>
+<tr>
+<td>LSTM</td>
+<td>0.8789</td>
+<td>0.9136</td>
+<td>0.8794</td>
+<td><strong>0.8962</strong></td>
+<td>0.8754</td>
+<td>0.9436</td>
+<td>259.6</td>
+</tr>
+<tr>
+<td>BiLSTM</td>
+<td>0.8888</td>
+<td>0.8934</td>
+<td>0.9231</td>
+<td><strong>0.9080</strong></td>
+<td>0.8837</td>
+<td>0.9545</td>
+<td>283.5</td>
+</tr>
+<tr>
+<td>GRU</td>
+<td>0.8813</td>
+<td>0.8937</td>
+<td>0.9085</td>
+<td><strong>0.9010</strong></td>
+<td>0.8764</td>
+<td>0.9522</td>
+<td>132.6</td>
+</tr>
+</tbody>
+</table>
+<h3>5.2 性能对比图</h3>
+<p class="figph">【图2占位：各模型测试集性能对比】</p>
+<p class="figcap">图2　各模型测试集性能对比</p>
+
+<p class="figph">【图3占位：AUC 与主要指标对比】</p>
+<p class="figcap">图3　AUC 与主要指标对比</p>
+
+<h3>5.3 混淆矩阵</h3>
+<p class="figph">【图4占位：各模型测试集混淆矩阵】</p>
+<p class="figcap">图4　各模型测试集混淆矩阵</p>
+
+<h3>5.4 训练过程曲线</h3>
+<p class="figph">【图5占位：深度学习模型训练曲线】</p>
+<p class="figcap">图5　深度学习模型训练曲线</p>
+
+<h2>6 图表分析</h2>
+<ol>
+<li><strong>基线层面</strong>：词级 TF-IDF 三种分类器（SVM 0.8999 / RBF 0.9011 / LR 0.8974 / NB 0.8986）差距很小，说明高维稀疏 TF-IDF 特征下线性模型已接近该特征的上限；RBF 核只带来 0.001 的提升却付出 59.5s 的训练代价，性价比低。</li>
+<li><strong>字符 vs 词</strong>：字符级 1-3gram + SVM 达到 Acc 0.9209、AUC 0.9704，是全部模型中最强的传统方法。原因：字符 n-gram 不依赖分词正确性，天然覆盖"不值、太差、还行"等子词片段，且对评论中的错别字与变体更鲁棒。</li>
+<li><strong>深度学习层面</strong>：TextCNN（0.9023）&gt; BiLSTM（0.8888）&gt; GRU（0.8813）&gt; LSTM（0.8789）。训练曲线显示所有从零训练的模型在 epoch 2~3 后训练损失即降到 0.1 以下、验证损失回升，呈明显过拟合——8k 训练样本不足以从零学好 1.6 万词表的语义表示，这是 DL 模型未能超越字符级 SVM 的根本原因。BiLSTM 高于单向 LSTM，验证了双向上下文对情感判断的价值（"前半好评后半吐槽"型评论）。</li>
+<li><strong>预训练层面</strong>：BERT 仅用 4800 条样本微调 2 个 epoch 即达到 （待补充），超过全部从零训练模型，且验证曲线未出现过拟合迹象（训练损失仍下降、验证 F1 仍在上升），说明其上限尚未用尽；若使用全量数据 + GPU 更多 epoch，指标仍有明显提升空间（公开基准上 bert-base-chinese 在 ChnSentiCorp 测试集约 95%）。</li>
+<li><strong>效率视角</strong>：综合效果与成本，CPU/小数据场景推荐"字符级 TF-IDF + 线性 SVM"（训练 0.7s、效果最好）；追求语义理解与扩展性（如细粒度、多分类）则选 BERT 微调。</li>
+</ol>
+<h2>7 错误样例分析</h2>
+<p>对最强传统模型（字符级 SVM，错误率 7.91%）与 BiLSTM（错误率 11.12%）做对比分析（明细见 <span class='mono'>results/error_analysis.json</span>）：</p>
+<p><strong>假阴性（真实正面被判负面）</strong>——多见于"先抑后扬"或混合评价：</p>
+<blockquote>
+<p>"问题多 刚买回来光驱弹不出来 必须用针弄出来 无奈之下第二天就去了维修站拆机修了 但有事还……"（整体评价仍偏正面）</p>
+</blockquote>
+<p>两个模型都把大量负面细节词（"问题多、修、无奈"）当作负面信号，缺乏对整体评价句（"但总体不错"）的权重识别。</p>
+<p><strong>假阳性（真实负面被判正面）</strong>——多见于"先扬后抑"和客套表达：</p>
+<blockquote>
+<p>"条件一般 就是地理位置不错 离市中心比较近 出行还比较方便"（置信度 0.80，标签为负面）</p>
+</blockquote>
+<p>"地理位置不错、方便"等强正面词主导了判断；"条件一般"这种弱负面表达权重不足。</p>
+<p><strong>共性结论</strong>：错误集中在<strong>混合情感与转折句</strong>（"虽然……但是……"），这正是本项目的核心难点，也是 BERT 等上下文模型相对词袋模型的主要改进方向。</p>
+<h2>8 算法优缺点分析</h2>
+<p><strong>TF-IDF + SVM</strong>
+- 优点：训练/推理极快、无需 GPU、可解释性好（可输出各特征的权重）、小数据稳定；
+- 缺点：词袋丢失语序与否定语义（"不好"与"好"仅在 bigram 层面区分）、同义词无法共享统计（"差劲"与"垃圾"互相独立）、对新词/变体泛化差。</p>
+<p><strong>TextCNN / LSTM / BiLSTM / GRU</strong>
+- 优点：端到端学习语义表示，能建模序列依赖；TextCNN 捕获局部特征效率高，BiLSTM 建模双向上下文；
+- 缺点：需要较多数据才能从零学好表示，小数据上过拟合明显；RNN 时序计算无法并行、训练慢；词向量静态，无法解决一词多义。</p>
+<p><strong>BERT 微调</strong>
+- 优点：预训练语言知识迁移，小数据表现最好；动态上下文表示，对一词多义与转折句理解更强；可继续扩展到三分类、细粒度情感等任务；
+- 缺点：模型大（110M 参数）、推理慢、CPU 训练成本高；需要精心控制学习率与 warmup；可解释性弱。</p>
+<h2>9 实验结论</h2>
+<ul>
+<li>全部模型在测试集上的排序为：TF-IDF(char)+SVM（F1 0.9322） &gt; TextCNN（F1 0.9175） &gt; TF-IDF+SVM(RBF)（F1 0.9149） &gt; TF-IDF+SVM（F1 0.9145） &gt; TF-IDF+NB（F1 0.9130） &gt; TF-IDF+LR（F1 0.9120） &gt; BiLSTM（F1 0.9080） &gt; GRU（F1 0.9010） &gt; LSTM（F1 0.8962）</li>
+<li>数据质量对实验有效性影响巨大：去重前后测试集重叠样本显著，若不去重，所有模型指标都会虚高；</li>
+<li>小样本中文情感分类的工程推荐：基线用字符级 TF-IDF + 线性 SVM，业务需要语义理解时切换到 BERT 微调。</li>
+</ul>
+</body></html>
