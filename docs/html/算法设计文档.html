@@ -216,7 +216,7 @@ h_t = o_t ⊙ tanh(c_t)
 </tr>
 <tr>
 <td>BERT</td>
-<td>（待补充）</td>
+<td><span class='mono'>{"pretrained": "bert-base-chinese", "max_len": 128, "batch_size": 16, "lr": 2e-05, "epochs": 2, "train_samples": 4800, "num_params_M": 102.3, "device": "cpu"}</span></td>
 </tr>
 </tbody>
 </table>
@@ -271,12 +271,13 @@ h_t = o_t ⊙ tanh(c_t)
 <tr>
 <td>BERT</td>
 <td>102.3 M</td>
-<td>约 2~3 小时（CPU 抽样轻量微调）</td>
+<td>2 epochs 墙钟 18.2h*（纯计算按步速估约 2~4h）</td>
 <td>GPU 可降到分钟级</td>
 </tr>
 </tbody>
 </table>
 <p>空间复杂度：TF-IDF 存储稀疏向量 O(nnz)；深度模型参数量见上表，BERT 是传统模型的约 50 倍，部署成本显著更高。</p>
+<p>\* 注：BERT 的 18.2h 为墙钟时间，训练跨夜间且机器发生休眠中断，不代表纯计算开销；GPU 环境下全量微调可缩短至分钟级。</p>
 <h2>8 与基线方法的比较</h2>
 <p>以 TF-IDF + SVM 为基线，各模型在同一测试集上的对比结果见实验报告。总体规律：</p>
 <ol>

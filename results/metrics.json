@@ -384,5 +384,49 @@
         437
       ]
     ]
+  },
+  {
+    "model": "BERT",
+    "family": "预训练语言模型",
+    "params": {
+      "pretrained": "bert-base-chinese",
+      "max_len": 128,
+      "batch_size": 16,
+      "lr": 2e-05,
+      "epochs": 2,
+      "train_samples": 4800,
+      "num_params_M": 102.3,
+      "device": "cpu"
+    },
+    "train_time_s": 65524.9,
+    "valid_metrics": {
+      "accuracy": 0.9178,
+      "precision": 0.9231,
+      "recall": 0.9363,
+      "f1": 0.9297,
+      "precision_macro": 0.9166,
+      "recall_macro": 0.9142,
+      "f1_macro": 0.9153
+    },
+    "metrics": {
+      "accuracy": 0.9283,
+      "precision": 0.9415,
+      "recall": 0.9376,
+      "f1": 0.9396,
+      "precision_macro": 0.9253,
+      "recall_macro": 0.9261,
+      "f1_macro": 0.9257,
+      "auc": 0.9786
+    },
+    "confusion": [
+      [
+        300,
+        28
+      ],
+      [
+        30,
+        451
+      ]
+    ]
   }
 ]

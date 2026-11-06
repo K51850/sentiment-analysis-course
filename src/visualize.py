@@ -89,8 +89,11 @@ def plot_curves(data):
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.4))
     for name in names:
         h = json.loads((RESULTS / f"history_{name}.json").read_text(encoding="utf-8"))
-        axes[0].plot(h["epoch"], h["train_loss"], "--o", ms=3, label=f"{name} 训练")
-        axes[0].plot(h["epoch"], h["valid_loss"], "-o", ms=3, label=f"{name} 验证")
+        if "valid_loss" in h:
+            axes[0].plot(h["epoch"], h["train_loss"], "--o", ms=3, label=f"{name} 训练")
+            axes[0].plot(h["epoch"], h["valid_loss"], "-o", ms=3, label=f"{name} 验证")
+        else:
+            axes[0].plot(h["epoch"], h["train_loss"], "--o", ms=3, label=f"{name} 训练")
         axes[1].plot(h["epoch"], h["valid_acc"], "-o", ms=3, label=f"{name} Acc")
     axes[0].set_xlabel("Epoch"); axes[0].set_ylabel("交叉熵损失")
     axes[0].set_title("训练/验证损失曲线"); axes[0].grid(ls="--", alpha=0.3)

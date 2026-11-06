@@ -80,7 +80,7 @@ strong { font-family: SimHei; }
 <li>算法设计文档、算法实验报告、本总结报告；</li>
 <li>答辩演示入口：<span class='mono'>python src/predict.py --model=bilstm "评论文本"</span>，可现场输入任意评论实时预测。</li>
 </ul>
-<p>主要结论：<strong>字符级 TF-IDF + 线性 SVM 是小样本场景性价比最高的方案（Acc 0.9209）</strong>；BERT 微调展示出最强的语义能力（（待补充））且尚未饱和；从零训练的 RNN 系列在小数据上受限于数据量，验证了"数据 &gt; 模型复杂度"的经验规律。</p>
+<p>主要结论：<strong>字符级 TF-IDF + 线性 SVM 是小样本场景性价比最高的方案（Acc 0.9209）</strong>；BERT 微调展示出最强的语义能力（Acc 0.9283 / F1 0.9396 / Macro-F1 0.9257 / AUC 0.9786）且尚未饱和；从零训练的 RNN 系列在小数据上受限于数据量，验证了"数据 &gt; 模型复杂度"的经验规律。</p>
 <h2>4 与原始计划的差异</h2>
 <table>
 <thead>

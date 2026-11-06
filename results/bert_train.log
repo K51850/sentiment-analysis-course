@@ -25,3 +25,38 @@ Notes:
 - MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
   epoch 1 step 50/300 loss=0.6624
   epoch 1 step 100/300 loss=0.5028
+  epoch 1 step 150/300 loss=0.4251
+  epoch 1 step 200/300 loss=0.3794
+  epoch 1 step 250/300 loss=0.3626
+  epoch 1 step 300/300 loss=0.3452
+epoch 1 | train_loss 0.3452 | valid_acc 0.9178 | valid_macroF1 0.9153
+  epoch 2 step 50/300 loss=0.1976
+  epoch 2 step 100/300 loss=0.1789
+  epoch 2 step 150/300 loss=0.1728
+  epoch 2 step 200/300 loss=0.1684
+  epoch 2 step 250/300 loss=0.1765
+  epoch 2 step 300/300 loss=0.1809
+epoch 2 | train_loss 0.1809 | valid_acc 0.9118 | valid_macroF1 0.9103
+
+[BERT] 验证集
+              precision    recall  f1-score   support
+
+          负面     0.9101    0.8920    0.9010       352
+          正面     0.9231    0.9363    0.9297       487
+
+    accuracy                         0.9178       839
+   macro avg     0.9166    0.9142    0.9153       839
+weighted avg     0.9177    0.9178    0.9176       839
+
+
+[BERT] 测试集
+              precision    recall  f1-score   support
+
+          负面     0.9091    0.9146    0.9119       328
+          正面     0.9415    0.9376    0.9396       481
+
+    accuracy                         0.9283       809
+   macro avg     0.9253    0.9261    0.9257       809
+weighted avg     0.9284    0.9283    0.9283       809
+
+[结果] 已写入 metrics.json: BERT -> {'accuracy': 0.9283, 'precision': 0.9415, 'recall': 0.9376, 'f1': 0.9396, 'precision_macro': 0.9253, 'recall_macro': 0.9261, 'f1_macro': 0.9257, 'auc': 0.9786}

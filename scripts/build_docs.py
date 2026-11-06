@@ -62,8 +62,14 @@ def results_table(M):
             "|---|---|---|---|---|---|---|---|"]
     for name, x in M.items():
         m = x["metrics"]
+        t = f"{x['train_time_s']}"
+        if name == "BERT":
+            t = "65525*"
         rows.append(f"| {name} | {fmt(m['accuracy'])} | {fmt(m['precision'])} | {fmt(m['recall'])} "
-                    f"| **{fmt(m['f1'])}** | {fmt(m['f1_macro'])} | {fmt(m.get('auc'))} | {x['train_time_s']} |")
+                    f"| **{fmt(m['f1'])}** | {fmt(m['f1_macro'])} | {fmt(m.get('auc'))} | {t} |")
+    rows.append("")
+    rows.append("\\* BERT 的训练耗时为墙钟时间：训练跨夜间、机器发生休眠中断，不代表纯计算开销；"
+                "按日志步速估算纯计算约 2~4 小时。GPU 环境下全量微调可缩短至分钟级。")
     return "\n".join(rows)
 
 

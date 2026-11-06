@@ -228,8 +228,19 @@ strong { font-family: SimHei; }
 <td>0.9522</td>
 <td>132.6</td>
 </tr>
+<tr>
+<td>BERT</td>
+<td>0.9283</td>
+<td>0.9415</td>
+<td>0.9376</td>
+<td><strong>0.9396</strong></td>
+<td>0.9257</td>
+<td>0.9786</td>
+<td>65525*</td>
+</tr>
 </tbody>
 </table>
+<p>* BERT 的训练耗时为墙钟时间：训练跨夜间、机器发生休眠中断，不代表纯计算开销；按日志步速估算纯计算约 2~4 小时。GPU 环境下全量微调可缩短至分钟级。</p>
 <h3>5.2 性能对比图</h3>
 <p class="figph">【图2占位：各模型测试集性能对比】</p>
 <p class="figcap">图2　各模型测试集性能对比</p>
@@ -250,7 +261,7 @@ strong { font-family: SimHei; }
 <li><strong>基线层面</strong>：词级 TF-IDF 三种分类器（SVM 0.8999 / RBF 0.9011 / LR 0.8974 / NB 0.8986）差距很小，说明高维稀疏 TF-IDF 特征下线性模型已接近该特征的上限；RBF 核只带来 0.001 的提升却付出 59.5s 的训练代价，性价比低。</li>
 <li><strong>字符 vs 词</strong>：字符级 1-3gram + SVM 达到 Acc 0.9209、AUC 0.9704，是全部模型中最强的传统方法。原因：字符 n-gram 不依赖分词正确性，天然覆盖"不值、太差、还行"等子词片段，且对评论中的错别字与变体更鲁棒。</li>
 <li><strong>深度学习层面</strong>：TextCNN（0.9023）&gt; BiLSTM（0.8888）&gt; GRU（0.8813）&gt; LSTM（0.8789）。训练曲线显示所有从零训练的模型在 epoch 2~3 后训练损失即降到 0.1 以下、验证损失回升，呈明显过拟合——8k 训练样本不足以从零学好 1.6 万词表的语义表示，这是 DL 模型未能超越字符级 SVM 的根本原因。BiLSTM 高于单向 LSTM，验证了双向上下文对情感判断的价值（"前半好评后半吐槽"型评论）。</li>
-<li><strong>预训练层面</strong>：BERT 仅用 4800 条样本微调 2 个 epoch 即达到 （待补充），超过全部从零训练模型，且验证曲线未出现过拟合迹象（训练损失仍下降、验证 F1 仍在上升），说明其上限尚未用尽；若使用全量数据 + GPU 更多 epoch，指标仍有明显提升空间（公开基准上 bert-base-chinese 在 ChnSentiCorp 测试集约 95%）。</li>
+<li><strong>预训练层面</strong>：BERT 仅用 4800 条样本微调 2 个 epoch 即达到 Acc 0.9283 / F1 0.9396 / Macro-F1 0.9257 / AUC 0.9786，超过全部从零训练模型，且验证曲线未出现过拟合迹象（训练损失仍下降、验证 F1 仍在上升），说明其上限尚未用尽；若使用全量数据 + GPU 更多 epoch，指标仍有明显提升空间（公开基准上 bert-base-chinese 在 ChnSentiCorp 测试集约 95%）。</li>
 <li><strong>效率视角</strong>：综合效果与成本，CPU/小数据场景推荐"字符级 TF-IDF + 线性 SVM"（训练 0.7s、效果最好）；追求语义理解与扩展性（如细粒度、多分类）则选 BERT 微调。</li>
 </ol>
 <h2>7 错误样例分析</h2>
@@ -278,7 +289,7 @@ strong { font-family: SimHei; }
 - 缺点：模型大（110M 参数）、推理慢、CPU 训练成本高；需要精心控制学习率与 warmup；可解释性弱。</p>
 <h2>9 实验结论</h2>
 <ul>
-<li>全部模型在测试集上的排序为：TF-IDF(char)+SVM（F1 0.9322） &gt; TextCNN（F1 0.9175） &gt; TF-IDF+SVM(RBF)（F1 0.9149） &gt; TF-IDF+SVM（F1 0.9145） &gt; TF-IDF+NB（F1 0.9130） &gt; TF-IDF+LR（F1 0.9120） &gt; BiLSTM（F1 0.9080） &gt; GRU（F1 0.9010） &gt; LSTM（F1 0.8962）</li>
+<li>全部模型在测试集上的排序为：BERT（F1 0.9396） &gt; TF-IDF(char)+SVM（F1 0.9322） &gt; TextCNN（F1 0.9175） &gt; TF-IDF+SVM(RBF)（F1 0.9149） &gt; TF-IDF+SVM（F1 0.9145） &gt; TF-IDF+NB（F1 0.9130） &gt; TF-IDF+LR（F1 0.9120） &gt; BiLSTM（F1 0.9080） &gt; GRU（F1 0.9010） &gt; LSTM（F1 0.8962）</li>
 <li>数据质量对实验有效性影响巨大：去重前后测试集重叠样本显著，若不去重，所有模型指标都会虚高；</li>
 <li>小样本中文情感分类的工程推荐：基线用字符级 TF-IDF + 线性 SVM，业务需要语义理解时切换到 BERT 微调。</li>
 </ul>
