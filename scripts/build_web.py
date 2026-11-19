@@ -11,16 +11,116 @@ ROOT = Path(__file__).resolve().parents[1]
 FIGS = ROOT / "results" / "figures"
 OUT = ROOT / "web" / "index.html"
 
-PAGE_VERSION = "v1.0"
+PAGE_VERSION = "v1.1"
 
-FIG_TITLES = [
-    ("data_overview.png", "图1 数据分布概览（清洗前后样本量、标签分布、文本长度）"),
-    ("algo_flow.png", "图2 算法总体流程图"),
-    ("model_structures.png", "图3 四类模型结构示意图"),
-    ("model_comparison.png", "图4 各模型 Accuracy / F1 对比"),
-    ("metric_detail.png", "图5 Precision / Recall / Macro-F1 / AUC 细项对比"),
-    ("confusion_matrices.png", "图6 各模型测试集混淆矩阵"),
-    ("training_curves.png", "图7 深度模型训练/验证曲线"),
+# 每张图的名词解析与图表分析（数据取自真实实验结果）
+FIG_META = [
+    {
+        "file": "data_overview.png",
+        "title": "图1 数据分布概览（清洗前后样本量、标签分布、文本长度）",
+        "terms": [
+            ("数据清洗", "剔除短文本与重复评论，防止同一条评论既出现在训练集又出现在测试集，导致指标虚高"),
+            ("类别均衡", "正负样本数量接近（比例约 1.12:1），训练无需重采样或类别加权"),
+            ("P90 长度", "90% 的评论长度不超过该值，用于选择最大序列长度（截断阈值）"),
+        ],
+        "analysis": [
+            "原始 12,000 条清洗后剩 9,881 条：剔除完全重复 2,117 条（含 37 组标签冲突）与超短文本 1 条",
+            "训练集正/负 = 4,353/3,880，类别基本均衡，Accuracy 与 F1 可直接比较，不必担心多数类偏置",
+            "平均 106 字、中位数 75 字、P90 为 186 字，呈明显长尾分布——设 MAX_LEN=128 词可覆盖绝大多数样本",
+        ],
+    },
+    {
+        "file": "algo_flow.png",
+        "title": "图2 算法总体流程图",
+        "terms": [
+            ("分词（jieba）", "把连续中文切成词语，是词级特征的基础；字符级 TF-IDF 则跳过分词直接取字符 n-gram"),
+            ("停用词", "出现极频繁但不含情感信息的词（如“的、了”），过滤后可降噪，但需保留否定词“不/没”以免翻转语义"),
+            ("词表编码", "按词频建立 词→整数编号 的映射，深度模型的输入入口"),
+            ("微调（Fine-tuning）", "在预训练权重基础上用小学习率继续训练，而非从零开始"),
+        ],
+        "analysis": [
+            "流程为双通道设计：传统机器学习走 TF-IDF 稀疏特征路线，深度学习走词表编码+Embedding 路线，最后进入同一评估管线",
+            "统一的数据划分（train 8,233 / valid 839 / test 809）与固定随机种子保证 10 组模型结果严格可比",
+            "验证集仅用于调参/早停选点，测试集只在最终评估时使用一次，避免测试集泄露",
+        ],
+    },
+    {
+        "file": "model_structures.png",
+        "title": "图3 四类模型结构示意图",
+        "terms": [
+            ("TextCNN 多尺寸卷积核", "并排使用宽 2/3/4 的卷积核捕捉相邻 2~4 个词的局部搭配（如“不太 好”），再最大池化"),
+            ("LSTM 门控机制", "遗忘门/输入门/输出门控制信息流动，缓解普通 RNN 的梯度消失，能记住较长距离的情感词"),
+            ("双向（BiLSTM）", "正反两个方向各扫一遍文本再拼接，评论结尾的“但很糟糕”能影响开头的表示"),
+            ("GRU", "把 LSTM 三门简化为更新门/重置门，参数少约 25%，小数据上更不易过拟合"),
+            ("BERT 自注意力", "每个词同时关注全句所有词，且权重来自 12 层预训练 Transformer，自带语言先验知识"),
+        ],
+        "analysis": [
+            "五类模型按“局部特征 → 序列建模 → 预训练语言模型”的复杂度递进，正好对应实验精度从 0.90 → 0.93 的梯度",
+            "从零训练的 RNN 系列参数量不小（Embedding 占大头）但只有 8k 训练样本，结构优势发挥不出来",
+            "BERT 的优势不在结构更新，而在其预训练阶段已见过大规模中文语料——这是小样本场景的核心竞争点",
+        ],
+    },
+    {
+        "file": "model_comparison.png",
+        "title": "图4 各模型 Accuracy / F1 对比",
+        "terms": [
+            ("Accuracy", "预测正确样本占总样本比例；类别均衡时最直观"),
+            ("F1", "查准率 P 与查全率 R 的调和平均，对二者不平衡敏感，这里指“正面”类的 F1"),
+            ("宏平均 Macro-F1", "正负两类各算 F1 再取平均，弱势类话语权更大，更能暴露偏科"),
+        ],
+        "analysis": [
+            "字符级 TF-IDF+SVM（Acc 0.9209）超过全部从零训练的深度模型，且训练只要 0.7 秒——小样本下特征工程性价比极高",
+            "BERT 以 Acc 0.9283 / F1 0.9396 居首，比最佳传统模型高约 0.7 个百分点，验证预训练模型的价值",
+            "LSTM/BiLSTM/GRU（0.879~0.889）不敌线性基线，原因是 8k 训练样本撑不起从零学习的文本表示",
+            "SVM(RBF) 训练 59.5 秒却只比线性核（0.1 秒）高 0.1 个百分点，说明该任务近似线性可分",
+        ],
+    },
+    {
+        "file": "metric_detail.png",
+        "title": "图5 Precision / Recall / Macro-F1 / AUC 细项对比",
+        "terms": [
+            ("Precision 查准率", "判为正面的样本里真为正面的比例；低说明“误报”多"),
+            ("Recall 查全率", "真为正面的样本里被找出来的比例；低说明“漏报”多"),
+            ("AUC", "ROC 曲线下面积，衡量模型对正负样本的排序能力，与阈值选取无关"),
+        ],
+        "analysis": [
+            "BiLSTM 的 Recall 最高（0.9231）但 Precision 仅 0.8934——它倾向多判正面，混淆矩阵中 FP 达 53 个",
+            "TF-IDF(char)+SVM 两项最均衡（P 0.9503 / R 0.9148），Macro-F1 0.9186 在非 BERT 模型中最高",
+            "BERT 的 AUC 达 0.9786，排序能力全场最强，实际部署可通过调阈值进一步折中 P/R",
+            "传统模型 Precision 普遍高于 Recall：词袋特征偏保守，宁漏判不错判",
+        ],
+    },
+    {
+        "file": "confusion_matrices.png",
+        "title": "图6 各模型测试集混淆矩阵",
+        "terms": [
+            ("混淆矩阵", "2×2 表格：对角线为判对样本（TN/TP），非对角线为两类错误（FP 把负面判成正面，FN 反之）"),
+            ("FN（假阴性）", "真实正面被误判为负面，对应“漏报”"),
+            ("FP（假阳性）", "真实负面被误判为正面，对应“误报”"),
+        ],
+        "analysis": [
+            "测试集共 809 条（正 481 / 负 328），矩阵中数字绝对量可直接横向对比",
+            "BERT 错误最少且最均衡（FN 30 / FP 28），没有明显偏科",
+            "BiLSTM 的 FP=53 是全场最多——双向结构对结尾否定信息更敏感的同时也放大了正面词权重",
+            "LSTM 的 FN=58 最弱，单向结构读不到句尾转折（如开头夸、结尾“总之不会再住”）",
+        ],
+    },
+    {
+        "file": "training_curves.png",
+        "title": "图7 深度模型训练/验证曲线",
+        "terms": [
+            ("训练损失 train_loss", "模型在训练集上的误差，正常应持续下降"),
+            ("验证准确率 valid_acc", "在未见过的验证集上的正确率，是泛化能力的真实反映"),
+            ("过拟合", "训练损失持续下降而验证指标停滞/回落，模型在背训练集而非学规律"),
+            ("早停（Early Stopping）", "验证指标连续若干轮不再提升就停止训练，取历史最优点"),
+        ],
+        "analysis": [
+            "所有模型 train_loss 一路下降（BiLSTM 0.468→0.077）而验证准确率在第 1~3 轮就见顶（BiLSTM 0.8939@2 轮后回落到 0.8713），是教科书级小数据过拟合曲线",
+            "早停机制生效：各模型实际训练 4~5 轮即停，落点均为验证集最优点而非最后一轮",
+            "BERT 仅微调 2 轮验证准确率即达 0.9178，且尚未饱和——公开 GPU 全量训练通常还能再涨约 2 个百分点",
+            "这一组曲线直接支撑报告结论：瓶颈在数据规模而非模型容量",
+        ],
+    },
 ]
 
 
@@ -111,9 +211,17 @@ def build():
     err_html = err_rows("TF-IDF(char)_SVM", "最佳传统模型：TF-IDF(char)+SVM") + \
                err_rows("BiLSTM", "深度模型代表：BiLSTM")
 
+    def aside(meta):
+        terms = "".join(f"<li><b>{k}：</b>{v}</li>" for k, v in meta["terms"])
+        ana = "".join(f"<li>{s}</li>" for s in meta["analysis"])
+        return (f"<aside class='fig-aside'><h4>📖 名词解析</h4><ul>{terms}</ul>"
+                f"<h4>🔍 图表分析</h4><ul>{ana}</ul></aside>")
+
     figs_html = "".join(
-        f"<figure><img src='data:image/png;base64,{b64(FIGS / f)}' alt='{t}' loading='lazy'>"
-        f"<figcaption>{t}</figcaption></figure>" for f, t in FIG_TITLES)
+        f"<div class='fig-row'><figure>"
+        f"<img src='data:image/png;base64,{b64(FIGS / f['file'])}' alt='{f['title']}' loading='lazy'>"
+        f"<figcaption>{f['title']}</figcaption></figure>{aside(f)}</div>"
+        for f in FIG_META)
 
     html = f"""<!DOCTYPE html>
 <html lang="zh-CN">
@@ -149,6 +257,15 @@ tr.best td {{ background:#fff7ec; font-weight:600; }}
 figure {{ margin:20px 0 6px; text-align:center; }}
 figure img {{ max-width:100%; border:1px solid var(--line); border-radius:8px; background:#fff; }}
 figcaption {{ font-size:13px; color:var(--muted); margin-top:8px; }}
+.fig-row {{ display:flex; gap:22px; align-items:flex-start; flex-wrap:wrap; margin-top:24px; }}
+.fig-row figure {{ flex:1 1 520px; margin:0; }}
+.fig-aside {{ flex:1 1 300px; max-width:420px; background:#f4f7fb; border:1px solid var(--line);
+              border-radius:10px; padding:16px 18px; font-size:13.5px; }}
+.fig-aside h4 {{ margin:0 0 8px; color:var(--accent); font-size:14px; }}
+.fig-aside h4:not(:first-child) {{ margin-top:14px; }}
+.fig-aside ul {{ margin:0; padding-left:18px; }}
+.fig-aside li {{ margin-bottom:5px; }}
+.fig-aside li::marker {{ color:var(--accent); }}
 .demo-box {{ display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }}
 .demo-box textarea {{ flex:1 1 420px; min-height:72px; padding:10px 12px; border:1px solid var(--line);
                       border-radius:8px; font-size:14px; font-family:inherit; resize:vertical; }}
@@ -195,7 +312,25 @@ code {{ background:#eef1f5; padding:2px 6px; border-radius:4px; font-size:13px; 
 
 <section>
   <h2>十模型测试集结果（809 条）</h2>
-  {chart}
+  <div class="fig-row">
+    <figure>{chart}
+      <figcaption>十模型 Accuracy / F1 对比（纵轴自 0.75 起，放大差异）</figcaption>
+    </figure>
+    {aside({
+        "terms": [
+            ("Accuracy", "预测正确样本占总样本比例；类别均衡时最直观"),
+            ("F1(正面)", "查准率与查全率的调和平均，对二者不平衡敏感"),
+            ("红色柱 / 蓝色柱", "分别代表 Accuracy 与正面类 F1，柱内数值为四位小数指标"),
+        ],
+        "analysis": [
+            "全场最优是 BERT 微调（Acc 0.9283 / F1 0.9396），其次为字符级 TF-IDF+SVM（0.9209 / 0.9322）",
+            "字符级 TF-IDF+SVM 训练仅 0.7 秒却超过所有从零训练的深度模型——小样本场景特征工程的性价比极高",
+            "从零训练的 RNN 系（LSTM/BiLSTM/GRU，0.879~0.889）整体低于线性基线，8k 训练样本撑不起从零学习的文本表示",
+            "SVM(RBF) 花 59.5 秒只比线性核高 0.1 个百分点，说明该任务近似线性可分，复杂核函数收益有限",
+        ],
+        "file": "",
+    })}
+  </div>
   <table>
     <tr><th>模型</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th><th>Macro-F1</th><th>AUC</th><th>训练耗时</th></tr>
     {table}

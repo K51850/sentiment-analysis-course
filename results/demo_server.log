@@ -13,3 +13,5 @@ Prefix dict has been built successfully.
 127.0.0.1 - - [19/Nov/2026 15:53:00] "POST /api/predict HTTP/1.1" 200 -
 127.0.0.1 - - [19/Nov/2026 15:53:41] "POST /api/predict HTTP/1.1" 200 -
 127.0.0.1 - - [19/Nov/2026 15:53:47] "POST /api/predict HTTP/1.1" 200 -
+127.0.0.1 - - [19/Nov/2026 15:54:02] "POST /api/predict HTTP/1.1" 200 -
+127.0.0.1 - - [19/Nov/2026 15:54:28] "HEAD / HTTP/1.1" 200 -
