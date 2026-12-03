@@ -66,3 +66,7 @@ ChnSentiCorp（中英文酒店/商品评论，二分类），train 9600 / valid 
 - 字符级 TF-IDF(1-3gram)+SVM：Acc 0.9209 / F1 0.9322（最强传统方法）
 - TextCNN：Acc 0.9023 / F1 0.9175；BiLSTM：Acc 0.8888 / F1 0.9080
 - BERT（bert-base-chinese 微调）：见 results/metrics.json
+
+# 通用数据集工作台（v3.0）
+启动: python src/workbench_server.py  → http://127.0.0.1:8766
+功能: 上传任意CSV/JSON/TXT数据集，自动识别文本列/标签列，训练6种模型并对比指标与预测结果，支持导出CSV。

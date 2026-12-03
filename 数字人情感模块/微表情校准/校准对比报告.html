@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>微表情校准 · 前后对比报告</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --card: #ffffff; --border: rgba(0,0,0,0.15);
+    --text: #2c2c2a; --muted: #6b6a66;
+    --old: #d3d1c7; --old-edge: #888780;
+    --happy: #639922; --happy-bg: #EAF3DE;
+    --angry: #A32D2D; --angry-bg: #FCEBEB;
+    --sad: #534AB7; --sad-bg: #EEEDFE;
+    --high: #3B6D11; --high-bg: #EAF3DE;
+    --mid: #854F0B; --mid-bg: #FAEEDA;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; padding: 32px 16px 64px; }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  h1 { font-size: 22px; font-weight: 600; margin-bottom: 6px; }
+  .sub { color: var(--muted); font-size: 13px; margin-bottom: 24px; }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 28px; }
+  .metric { background: var(--card); border-radius: 12px; padding: 14px 16px; }
+  .metric .num { font-size: 24px; font-weight: 600; }
+  .metric .lbl { font-size: 12px; color: var(--muted); }
+  section { background: var(--card); border: 0.5px solid var(--border); border-radius: 12px; padding: 20px 24px; margin-bottom: 20px; }
+  section h2 { font-size: 16px; font-weight: 600; margin-bottom: 2px; }
+  section .desc { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+  .legend { display: flex; gap: 16px; font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+  .legend span { display: flex; align-items: center; gap: 5px; }
+  .swatch { width: 12px; height: 10px; border-radius: 2px; display: inline-block; }
+  .row { margin-bottom: 12px; }
+  .row .name { font-size: 13px; margin-bottom: 3px; display: flex; align-items: center; gap: 8px; }
+  .bars { display: flex; flex-direction: column; gap: 3px; }
+  .bar { height: 14px; border-radius: 3px; display: flex; align-items: center; min-width: 2px; }
+  .bar.old { background: var(--old); }
+  .bar.new { opacity: 0.95; }
+  .bar-val { font-size: 11px; margin-left: 8px; white-space: nowrap; color: var(--muted); }
+  .tag { font-size: 11px; padding: 1px 8px; border-radius: 10px; white-space: nowrap; }
+  .tag.high { color: var(--high); background: var(--high-bg); }
+  .tag.mid { color: var(--mid); background: var(--mid-bg); }
+  .tag.keep { color: var(--muted); background: rgba(0,0,0,0.06); }
+  .delta { font-size: 12px; font-weight: 600; margin-left: auto; }
+  .delta.up { color: var(--angry); }
+  .delta.down { color: var(--happy); }
+  .note { font-size: 12.5px; color: var(--muted); background: var(--bg); border-radius: 8px; padding: 10px 14px; margin-top: 14px; }
+  footer { font-size: 12px; color: var(--muted); margin-top: 24px; line-height: 1.8; }
+  code { background: rgba(0,0,0,0.06); border-radius: 4px; padding: 1px 5px; font-size: 11.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>微表情校准 · 前后对比报告</h1>
+  <p class="sub">数据源：Pexels 免版权真人表情照片 17 张（喜 5 / 怒 5 / 哀 7）× MediaPipe FaceLandmarker 52 个 ARKit 形态键 → 均值差分 → 分级采纳 → emotion.js v2.6 已生效</p>
+
+  <div class="metrics">
+    <div class="metric"><div class="num">17</div><div class="lbl">有效真人样本</div></div>
+    <div class="metric"><div class="num">52</div><div class="lbl">ARKit 形态键</div></div>
+    <div class="metric"><div class="num">10</div><div class="lbl">修正键位</div></div>
+    <div class="metric"><div class="num">4</div><div class="lbl">维持键位</div></div>
+  </div>
+
+  <section>
+    <h2 style="color:var(--happy)">喜 happy —— 基本达标，仅微调</h2>
+    <p class="desc">5 张样本均值高度一致（0.60~0.63），说明原预设已接近真人；小灵的「喜」是三种情绪里最准的。</p>
+    <div class="legend">
+      <span><i class="swatch" style="background:var(--old)"></i>校准前 v2.5</span>
+      <span><i class="swatch" style="background:var(--happy)"></i>校准后 v2.6</span>
+    </div>
+    <div class="row">
+      <div class="name">mouthSmile 嘴角上扬 <span class="tag high">高置信</span><span class="delta up">+0.05</span></div>
+      <div class="bars">
+        <div style="display:flex;align-items:center"><div class="bar old" style="width:55%"></div><span class="bar-val">0.55</span></div>
+        <div style="display:flex;align-items:center"><div class="bar new" style="width:60%;background:var(--happy)"></div><span class="bar-val">0.60（真人均值 0.61）</span></div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="name">cheekSquint 脸颊参与 <span class="tag keep">维持 0.30</span></div>
+      <div class="bars">
+        <div style="display:flex;align-items:center"><div class="bar old" style="width:30%;background:var(--old)"></div><span class="bar-val">0.30</span></div>
+      </div>
+    </div>
+    <div class="note">真人照片读数为 0.00，与「真笑必有脸颊参与（Duchenne 笑 AU6）」矛盾，判定为 MediaPipe 已知低估，<b>不采纳归零</b>——避免把微笑变成"皮笑肉不笑"。</div>
+  </section>
+
+  <section>
+    <h2 style="color:var(--angry)">怒 angry —— 改动最大，去戏剧化</h2>
+    <p class="desc">原预设整体偏"狰狞"：皱眉过强、多了真人没有的鼻翼提起、瞪眼不足。5 项修正全部与真人一致。</p>
+    <div class="legend">
+      <span><i class="swatch" style="background:var(--old)"></i>校准前 v2.5</span>
+      <span><i class="swatch" style="background:var(--angry)"></i>校准后 v2.6</span>
+    </div>
+    <div class="row">
+      <div class="name">browDown 皱眉 <span class="tag high">高置信</span><span class="delta down">-0.15</span></div>
+      <div class="bars">
+        <div style="display:flex;align-items:center"><div class="bar old" style="width:65%"></div><span class="bar-val">0.65</span></div>
+        <div style="display:flex;align-items:center"><div class="bar new" style="width:50%;background:var(--angry)"></div><span class="bar-val">0.50（真人均值 0.45）</span></div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="name">browInnerUp 内眉上挑 <span class="tag high">高置信</span><span class="delta down">-0.20 → 0</span></div>
+      <div class="bars">
+        <div style="display:flex;align-items:center"><div class="bar old" style="width:20%"></div><span class="bar-val">0.20</span></div>
+        <div style="display:flex;align-items:center"><div class="bar new" style="width:2px;background:var(--angry)"></div><span class="bar-val">0（真人全部 0.00，与皱眉互相打架）</span></div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="name">eyeSquint 瞪眼 <span class="tag high">高置信</span><span class="delta up">+0.20</span></div>
+      <div class="bars">
+        <div style="display:flex;align-items:center"><div class="bar old" style="width:30%"></div><span class="bar-val">0.30</span></div>
+        <div style="display:flex;align-items:center"><div class="bar new" style="width:50%;background:var(--angry)"></div><span class="bar-val">0.50（真人均值 0.54）</span></div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="name">noseSneer 鼻翼提起 <span class="tag high">高置信</span><span class="delta down">-0.25</span></div>
+      <div class="bars">
+        <div style="display:flex;align-items:center"><div class="bar old" style="width:35%"></div><span class="bar-val">0.35</span></div>
+        <div style="display:flex;align-items:center"><div class="bar new" style="width:10%;background:var(--angry)"></div><span class="bar-val">0.10（真人全部 0.00，非怒容标配）</span></div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="name">mouthPress 抿嘴 <span class="tag mid">中置信</span><span class="delta down">-0.20</span></div>
+      <div class="bars">
+        <div style="display:flex;align-items:center"><div class="bar old" style="width:35%"></div><span class="bar-val">0.35</span></div>
+        <div style="display:flex;align-items:center"><div class="bar new" style="width:15%;background:var(--angry)"></div><span class="bar-val">0.15（抿嘴属可选动作，留一点）</span></div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="name">mouthFrown 压嘴角 <span class="tag mid">中置信</span><span class="delta down">-0.13</span></div>
+      <div class="bars">
+        <div style="display:flex;align-items:center"><div class="bar old" style="width:28%"></div><span class="bar-val">0.28</span></div>
+        <div style="display:flex;align-items:center"><div class="bar new" style="width:15%;background:var(--angry)"></div><span class="bar-val">0.15（真人均值 0.10）</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 style="color:var(--sad)">哀 sad —— 收一点但不收到底</h2>
+    <p class="desc">素材多为「克制的哀伤」且模型对 AU1 系统性低估，真人读数偏低不可全信；方向是收敛幅度、保留辨识度。</p>
+    <div class="legend">
+      <span><i class="swatch" style="background:var(--old)"></i>校准前 v2.5</span>
+      <span><i class="swatch" style="background:var(--sad)"></i>校准后 v2.6</span>
+    </div>
+    <div class="row">
+      <div class="name">browInnerUp 八字眉 <span class="tag mid">中置信</span><span class="delta down">-0.25</span></div>
+      <div class="bars">
+        <div style="display:flex;align-items:center"><div class="bar old" style="width:75%"></div><span class="bar-val">0.75（"挑上天"过强）</span></div>
+        <div style="display:flex;align-items:center"><div class="bar new" style="width:50%;background:var(--sad)"></div><span class="bar-val">0.50（勿归零）</span></div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="name">mouthFrown 嘴角下垂 <span class="tag mid">中置信</span><span class="delta down">-0.20</span></div>
+      <div class="bars">
+        <div style="display:flex;align-items:center"><div class="bar old" style="width:50%"></div><span class="bar-val">0.50</span></div>
+        <div style="display:flex;align-items:center"><div class="bar new" style="width:30%;background:var(--sad)"></div><span class="bar-val">0.30（哀的核心特征，归零会失去辨识度）</span></div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="name">mouthShrugLower 下唇撇嘴 <span class="tag mid">中置信</span><span class="delta down">-0.15</span></div>
+      <div class="bars">
+        <div style="display:flex;align-items:center"><div class="bar old" style="width:30%"></div><span class="bar-val">0.30</span></div>
+        <div style="display:flex;align-items:center"><div class="bar new" style="width:15%;background:var(--sad)"></div><span class="bar-val">0.15</span></div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="name">eyeLookDown / eyeSquint <span class="tag keep">维持</span></div>
+      <div class="note">视线系列正面照片无法校准；eyeSquint 真人读数 0.45+ 主要来自流泪眯眼样本，克制的哀不需要。</div>
+    </div>
+  </section>
+
+  <footer>
+    <p>方法边界：差值 ≥ 0.08 视为显著；MediaPipe 对 mouthFrown / browInnerUp / cheekSquint 在克制表情下系统性低估，此类键已用置信分级处理，未无脑采纳均值。</p>
+    <p>涉及文件：<code>ROOT/js/emotion.js</code>（v2.6）＝ <code>backend/src/main/webapp/js/emotion.js</code>；改动前备份 <code>微表情校准/emotion.js.v2.5备份.js</code>；完整数据 <code>微表情校准/差值报告.md</code>、<code>blendshapes.json</code>。</p>
+    <p>下一步：刷新 http://localhost:8888 即生效；建议用「特写视角」观察怒容自然度，不满意可回退备份或继续调 <code>EMOTIONS</code> 数值。</p>
+  </footer>
+</div>
+</body>
+</html>
