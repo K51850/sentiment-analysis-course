@@ -13,9 +13,12 @@
 """
 import io
 import json
+import re
 import time
 import traceback
+from pathlib import Path
 
+import joblib
 import numpy as np
 import pandas as pd
 from flask import Flask, jsonify, request, send_file, Response
@@ -58,11 +61,59 @@ def auto_label(text: str) -> int:
     score = sum(1 for w in POS_WORDS if w in t) - sum(1 for w in NEG_WORDS if w in t)
     return 1 if score > 0 else (0 if score < 0 else -1)
 
+
+def tokenize(s: str):
+    """与 scripts/train_general.py 中同名函数一致；joblib 反序列化 TfidfVectorizer 时需在当前模块找到它。"""
+    s = str(s)
+    if re.search(r"[\u4e00-\u9fff]", s):
+        import jieba
+        return [w for w in jieba.lcut(s) if w.strip() and not w.isspace()]
+    return re.findall(r"\w+", s.lower())
+
+
 STATE = {
     "df": None, "text_col": None, "label_col": None, "labels": [],
     "vectorizers": {}, "models": {}, "metrics": {}, "trained": False,
     "dataset_name": "", "n_train": 0, "n_test": 0,
+    "mode": "general",          # general=内置通用三分类模型; custom=用户上传数据训练
+    "general_metrics": {},       # 通用模型评估指标(含每类P/R/F1与混淆矩阵)
+    "general_info": {},          # 通用数据集统计
 }
+
+
+GENERAL_DIR = ROOT / "results/general_models"
+
+
+def load_general_models():
+    """启动时预加载内置通用三分类模型，使网页打开即可分析任意文本。"""
+    metric_file = ROOT / "results/general_metrics.json"
+    if not metric_file.exists() or not GENERAL_DIR.exists():
+        print("[warn] 通用模型缓存不存在，请先运行 scripts/train_general.py")
+        return False
+    payload = json.loads(metric_file.read_text(encoding="utf-8"))
+    STATE["general_metrics"] = payload
+    STATE["general_info"] = payload.get("dataset", {})
+    loaded = 0
+    for row in payload["models"]:
+        key = row["key"]
+        p = GENERAL_DIR / f"{key}.joblib"
+        if not p.exists():
+            continue
+        obj = joblib.load(p)
+        STATE["models"][key] = obj["clf"]
+        STATE["vectorizers"][key] = obj["vec"]
+        STATE["metrics"][key] = row
+        loaded += 1
+    STATE.update({
+        "mode": "general", "labels": payload["labels"], "trained": loaded > 0,
+        "dataset_name": "内置通用三分类模型（评论+社交媒体）",
+        "n_train": payload.get("n_train", 0), "n_test": payload.get("n_test", 0),
+    })
+    print(f"[ok] 预加载 {loaded} 个通用三分类模型，标签={STATE['labels']}")
+    return loaded > 0
+
+
+load_general_models()
 
 
 # ---------------- 数据解析 ----------------
@@ -186,6 +237,9 @@ def state():
         "labels": STATE["labels"], "trained": STATE["trained"],
         "metrics": STATE["metrics"], "n_train": STATE["n_train"], "n_test": STATE["n_test"],
         "model_names": {k: v[0] for k, v in MODEL_DEFS.items()},
+        "mode": STATE["mode"],
+        "general_metrics": STATE["general_metrics"] if STATE["mode"] == "general" else {},
+        "general_info": STATE["general_info"] if STATE["mode"] == "general" else {},
     })
 
 
@@ -262,7 +316,9 @@ def train():
                 ytr = np.array([i % 2 for i in range(len(texts))], dtype=int)
             Xtr, Xte = texts, texts
 
+        # 切换到用户自定义模式：清空内置通用模型，避免两套模型混淆
         STATE["vectorizers"].clear(); STATE["models"].clear(); STATE["metrics"].clear()
+        STATE["mode"] = "custom"
         results = []
         for key in models:
             name, feat_kind, clf_kind = MODEL_DEFS[key]
@@ -320,7 +376,12 @@ def predict_with(model_key, texts):
         else:
             conf = float(prob[i].max())
             lab = "正面" if conf >= 0.5 else "负面"
-        out.append({"label": lab, "confidence": round(conf, 4)})
+        item = {"label": lab, "confidence": round(conf, 4)}
+        # 每个类别的概率（用于多分类对比展示）
+        if labels and prob.shape[1] >= len(labels):
+            item["probs"] = {labels[j]: round(float(prob[i][j]), 4)
+                             for j in range(len(labels))}
+        out.append(item)
     return out
 
 
@@ -373,6 +434,21 @@ def predict_dataset():
                 out[i][MODEL_DEFS[key][0] + "_标签"] = it["label"]
                 out[i][MODEL_DEFS[key][0] + "_置信度"] = it["confidence"]
         return jsonify({"rows": out[:2000], "total": len(out)})
+    except Exception as e:
+        traceback.print_exc()
+        return jsonify({"error": f"{type(e).__name__}: {e}"}), 400
+
+
+@app.post("/api/reset_general")
+def reset_general():
+    """从自定义模式切回内置通用三分类模型。"""
+    try:
+        STATE["vectorizers"].clear(); STATE["models"].clear(); STATE["metrics"].clear()
+        ok = load_general_models()
+        if not ok:
+            return jsonify({"error": "通用模型加载失败"}), 500
+        return jsonify({"mode": "general", "labels": STATE["labels"],
+                        "metrics": STATE["metrics"], "dataset_name": STATE["dataset_name"]})
     except Exception as e:
         traceback.print_exc()
         return jsonify({"error": f"{type(e).__name__}: {e}"}), 400

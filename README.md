@@ -70,3 +70,9 @@ ChnSentiCorp（中英文酒店/商品评论，二分类），train 9600 / valid 
 # 通用数据集工作台（v3.0）
 启动: python src/workbench_server.py  → http://127.0.0.1:8766
 功能: 上传任意CSV/JSON/TXT数据集，自动识别文本列/标签列，训练6种模型并对比指标与预测结果，支持导出CSV。
+
+# 通用三分类工作台 v4.0
+启动: python src/workbench_server.py → http://127.0.0.1:8766
+默认内置多领域三分类模型(评论+社交媒体,正/负/中,6模型对比),打开即可分析任意文本。
+数据集: scripts/build_general_dataset.py → data/processed/dataset_general.csv
+重训: scripts/train_general.py → results/general_models/*.joblib

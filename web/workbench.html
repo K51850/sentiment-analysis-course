@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>情感分析工作台 · 通用数据集训练与多模型对比</title>
+<title>通用情感分析工作台 · 任意文本 · 正/负/中三分类</title>
 <style>
 :root { --ink:#2c3e50; --muted:#7f8c8d; --line:#e4e8ee; --accent:#e74c3c; --green:#27ae60;
-        --blue:#2980b9; --bg:#f6f8fa; --panel:#fff; }
+        --blue:#2980b9; --neutral:#e67e22; --bg:#f6f8fa; --panel:#fff; }
 * { box-sizing:border-box; }
 body { margin:0; background:var(--bg); color:var(--ink);
        font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif; line-height:1.6; font-size:14px; }
@@ -15,7 +15,7 @@ header h1 { margin:0 0 4px; font-size:21px; }
 header p { margin:0; color:#b8c6d4; font-size:13px; }
 .badge { display:inline-block; background:#e67e22; color:#fff; font-size:11px; padding:2px 9px;
          border-radius:10px; margin-left:8px; vertical-align:middle; }
-main { max-width:1100px; margin:0 auto; padding:20px 20px 60px; }
+main { max-width:1180px; margin:0 auto; padding:20px 20px 60px; }
 .step { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px 22px; margin-top:16px; }
 .step h2 { margin:0 0 12px; font-size:16px; border-left:4px solid var(--accent); padding-left:10px; }
 .step h2 .no { display:inline-block; background:var(--accent); color:#fff; font-size:12px;
@@ -27,20 +27,20 @@ input[type=file], select, input[type=text], input[type=number], textarea {
   font-family:inherit; background:#fff; color:var(--ink); }
 input[type=file] { flex:1 1 320px; }
 select { min-width:150px; }
-textarea { width:100%; min-height:80px; resize:vertical; }
+textarea { width:100%; min-height:88px; resize:vertical; }
 button { padding:9px 18px; border-radius:7px; border:none; background:var(--accent); color:#fff;
          font-size:13px; cursor:pointer; font-family:inherit; }
 button:hover { background:#c0392b; }
 button.ghost { background:#ecf0f1; color:var(--ink); }
 button.ghost:hover { background:#dfe4e8; }
-button.green { background:var(--green); }
+button.green { background:var(--green); font-size:14px; padding:10px 22px; }
 button.green:hover { background:#1e8449; }
 button:disabled { background:#95a5a6; cursor:wait; }
 table { width:100%; border-collapse:collapse; font-size:13px; margin-top:10px; }
 th { background:#f0f3f7; text-align:left; padding:8px 10px; border-bottom:2px solid var(--line); white-space:nowrap; }
-td { padding:7px 10px; border-bottom:1px solid var(--line); }
+td { padding:7px 10px; border-bottom:1px solid var(--line); vertical-align:middle; }
 tbody tr:hover { background:#f8fafc; }
-.scroll { max-height:320px; overflow:auto; border:1px solid var(--line); border-radius:8px; }
+.scroll { max-height:340px; overflow:auto; border:1px solid var(--line); border-radius:8px; }
 .chk { display:inline-flex; align-items:center; gap:4px; background:#f4f7fb; border:1px solid var(--line);
        border-radius:16px; padding:5px 11px; margin:3px; cursor:pointer; font-size:13px; }
 .chk input { margin:0; }
@@ -49,75 +49,109 @@ tbody tr:hover { background:#f8fafc; }
 .ok { color:var(--green); font-weight:600; }
 .bad { color:var(--accent); font-weight:600; }
 .hidden { display:none; }
-.tag { display:inline-block; padding:2px 8px; border-radius:5px; font-size:12px; margin:1px; }
+.tag { display:inline-block; padding:2px 9px; border-radius:5px; font-size:12px; font-weight:600; }
 .tag.pos { background:#eafaf1; color:#1e8e5a; }
 .tag.neg { background:#fdecea; color:#c0392b; }
+.tag.mid { background:#fff4e6; color:#c86e00; }
 .tag.other { background:#eaf2fb; color:#2980b9; }
-.res-top { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin:12px 0; }
-.res-card { background:#f4f7fb; border-radius:9px; padding:12px; text-align:center; }
-.res-card .num { font-size:19px; font-weight:700; color:var(--accent); }
-.res-card .lab { font-size:12px; color:var(--muted); }
+.hl { background:#fff7ec !important; font-weight:600; }
+/* 状态卡 */
+.status-card { background:linear-gradient(135deg,#eef6ff,#f4f0ff); border:1px solid #dbe4f0;
+               border-radius:12px; padding:16px 20px; margin-top:16px; display:flex; gap:20px;
+               flex-wrap:wrap; align-items:center; justify-content:space-between; }
+.status-left { display:flex; gap:26px; flex-wrap:wrap; }
+.stat .k { font-size:12px; color:var(--muted); }
+.stat .v { font-size:17px; font-weight:700; color:var(--ink); }
+.mode-pill { display:inline-block; padding:3px 12px; border-radius:12px; font-size:12px; font-weight:600; }
+.mode-pill.general { background:#eafaf1; color:#1e8e5a; }
+.mode-pill.custom { background:#eaf2fb; color:#2980b9; }
+/* 概率条 */
+.pcell { min-width:150px; }
+.pbar { display:flex; height:7px; border-radius:4px; overflow:hidden; margin:4px 0 2px; background:#eef1f5; }
+.pbar i { display:block; height:100%; }
+.pneg { background:#e74c3c; } .ppos { background:#27ae60; } .pmid { background:#e67e22; }
+.plabels { font-size:11px; color:var(--muted); white-space:nowrap; }
+.plabels b { font-weight:600; }
+.chips { margin-top:8px; }
+.chip { display:inline-block; background:#f4f7fb; border:1px solid var(--line); border-radius:14px;
+        padding:4px 10px; margin:2px 4px 2px 0; font-size:12px; cursor:pointer; color:var(--ink); }
+.chip:hover { background:#e6eef8; border-color:#b9cbe0; }
+details summary { cursor:pointer; font-size:13px; color:var(--blue); font-weight:600; padding:6px 0; }
 #status { font-size:13px; color:var(--muted); margin-left:8px; }
 .toast { position:fixed; top:18px; right:18px; padding:12px 18px; border-radius:8px; color:#fff;
          background:#2c3e50; box-shadow:0 4px 14px rgba(0,0,0,.2); z-index:99; max-width:360px; }
-.toast.err { background:#c0392b; }
-.toast.ok { background:#27ae60; }
-.hl { background:#fff7ec !important; font-weight:600; }
+.toast.err { background:#c0392b; } .toast.ok { background:#27ae60; }
 </style>
 </head>
 <body>
 <header>
-  <h1>情感分析工作台 <span class="badge">v3.0 通用数据集版</span></h1>
-  <p>上传你自己的数据集 → 训练多个模型 → 对比分析结果。纯功能界面，无任何图表；模型用你的数据现场训练。</p>
+  <h1>通用情感分析工作台 <span class="badge">v4.0 · 任意文本 · 正/负/中</span></h1>
+  <p>内置多领域三分类模型，打开即可分析新闻、社交媒体、日常对话、商品评价等任意文本；也可用自己的数据集现场训练并对比多个模型。纯功能界面，无图表。</p>
 </header>
 <main>
 
-<div class="step">
-  <h2><span class="no">1</span>上传数据集</h2>
+<div class="status-card" id="status-card">
+  <div class="status-left">
+    <div class="stat"><div class="k">当前模型</div><div class="v"><span id="mode-pill" class="mode-pill general">加载中…</span></div></div>
+    <div class="stat"><div class="k">训练数据</div><div class="v" id="st-dataset">—</div></div>
+    <div class="stat"><div class="k">样本 / 测试</div><div class="v" id="st-samples">—</div></div>
+    <div class="stat"><div class="k">类别</div><div class="v" id="st-labels">—</div></div>
+    <div class="stat"><div class="k">最优模型 F1</div><div class="v" id="st-best">—</div></div>
+  </div>
   <div class="row">
-    <input type="file" id="file" accept=".csv,.tsv,.json,.txt">
-    <button onclick="uploadFile()">上传并解析</button>
-    <span id="status"></span>
+    <button class="ghost" onclick="resetGeneral()" id="reset-btn">切回内置通用模型</button>
   </div>
-  <div style="margin-top:10px">
-    <label>或粘贴数据（CSV / JSON / 每行一条文本）：</label>
-    <textarea id="paste" placeholder="text,label&#10;这家酒店很好,正面&#10;房间太差了,负面"></textarea>
-    <button class="ghost" onclick="uploadPaste()" style="margin-top:8px">解析粘贴内容</button>
-  </div>
-  <div id="info" class="info hidden"></div>
 </div>
 
 <div class="step">
-  <h2><span class="no">2</span>配置列与模型</h2>
-  <div class="row">
-    <label>文本列：</label><select id="textcol"></select>
-    <label>标签列：</label><select id="labelcol"></select>
-    <label>测试集比例：</label><input type="number" id="tsize" value="0.2" min="0.1" max="0.5" step="0.05" style="width:70px">
+  <h2><span class="no">1</span>文本分析 · 多模型结果对比</h2>
+  <p style="margin:0 0 8px;color:var(--muted);font-size:13px">输入任意文本（每行一条），点击下方按钮即可看到各模型判定的<b>正面 / 负面 / 中性</b>及三类概率。</p>
+  <textarea id="texts" placeholder="每行一条文本，例如：&#10;公司发布了新款智能手机，售价3999元，将于下月上市&#10;这家餐厅的服务太糟糕了，等了半小时才上菜&#10;今天天气不错，适合出去走走"></textarea>
+  <div class="chips" id="samples"></div>
+  <div class="row" style="margin-top:10px">
+    <button class="green" onclick="predict()">分析并对比</button>
+    <button class="ghost" onclick="predictDataset()" id="predict-ds-btn">分析整个数据集</button>
   </div>
-  <div style="margin-top:12px"><label>选择要训练的模型（可多选，至少 2 个才能对比）：</label></div>
-  <div id="models"></div>
-  <div class="row" style="margin-top:12px">
-    <button onclick="train()" id="trainbtn">开始训练</button>
-    <span class="info" style="margin:0;padding:7px 12px">有标签列 → 训练+评估；无标签列 → 仅训练模型用于预测</span>
-  </div>
+  <div class="scroll" style="margin-top:12px"><table id="predtable"></table></div>
+  <p class="info" id="export-info">分析完成后可导出：不同模型对每条文本的标签与三类概率，保存为 CSV。</p>
 </div>
 
-<div class="step hidden" id="sec-result">
-  <h2><span class="no">3</span>模型训练结果对比</h2>
-  <div class="res-top" id="res-top"></div>
+<div class="step">
+  <h2><span class="no">2</span>模型指标对比</h2>
+  <div class="res-top" id="res-top" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0"></div>
   <div class="scroll"><table id="restable"></table></div>
   <div class="info" id="res-note"></div>
 </div>
 
-<div class="step hidden" id="sec-predict">
-  <h2><span class="no">4</span>文本分析 · 多模型结果对比</h2>
-  <textarea id="texts" placeholder="每行一条文本，批量分析。例如：&#10;这家酒店位置很好，服务热情&#10;房间脏乱差，非常失望"></textarea>
-  <div class="row" style="margin-top:8px">
-    <button class="green" onclick="predict()">分析并对比</button>
-    <button class="ghost" onclick="predictDataset()">分析整个数据集</button>
-  </div>
-  <div class="scroll" style="margin-top:12px"><table id="predtable"></table></div>
-  <p class="info" id="export-info">分析完成后可导出：不同模型对每条文本的标签与置信度，保存为 CSV 文件。</p>
+<div class="step">
+  <h2><span class="no">3</span>进阶：用你自己的数据集训练（可选）</h2>
+  <details id="adv">
+    <summary>展开：上传 CSV / JSON / TXT 或粘贴文本 → 现场训练 → 对比</summary>
+    <div style="margin-top:14px">
+      <div class="row">
+        <input type="file" id="file" accept=".csv,.tsv,.json,.txt">
+        <button onclick="uploadFile()">上传并解析</button>
+        <span id="status"></span>
+      </div>
+      <div style="margin-top:10px">
+        <label>或粘贴数据（CSV / JSON / 每行一条文本）：</label>
+        <textarea id="paste" placeholder="text,label&#10;这家酒店很好,正面&#10;房间太差了,负面"></textarea>
+        <button class="ghost" onclick="uploadPaste()" style="margin-top:8px">解析粘贴内容</button>
+      </div>
+      <div id="info" class="info hidden"></div>
+      <div class="row" style="margin-top:12px">
+        <label>文本列：</label><select id="textcol"></select>
+        <label>标签列：</label><select id="labelcol"></select>
+        <label>测试集比例：</label><input type="number" id="tsize" value="0.2" min="0.1" max="0.5" step="0.05" style="width:70px">
+      </div>
+      <div style="margin-top:12px"><label>选择模型（可多选，至少 2 个才能对比）：</label></div>
+      <div id="models"></div>
+      <div class="row" style="margin-top:12px">
+        <button onclick="train()" id="trainbtn">开始训练</button>
+        <span class="info" style="margin:0;padding:7px 12px">有标签列 → 训练+评估；无标签列 → 仅训练模型用于预测</span>
+      </div>
+    </div>
+  </details>
 </div>
 
 </main>
@@ -129,10 +163,20 @@ const MODEL_NAMES = {
 };
 let previewRows = [];
 let lastPred = [];
+let curLabels = ["负面","正面","中性"];
+let curMode = "general";
+const SAMPLES = [
+  "公司发布新款智能手机，售价3999元，将于下月上市",
+  "这家餐厅服务太糟糕了，等了半小时才上菜，非常失望",
+  "今天天气不错，适合出去走走",
+  "这部电影剧情紧凑、演员演技在线，值得一看",
+  "会议定于明天下午三点在二楼会议室召开",
+  "产品质量很差，用了一周就坏了，强烈不推荐"
+];
 function toast(msg, type="") {
   const el = document.createElement("div");
   el.className = "toast " + type; el.textContent = msg; document.body.appendChild(el);
-  setTimeout(() => el.remove(), 4000);
+  setTimeout(() => el.remove(), 4500);
 }
 async function api(url, opts) {
   const r = await fetch(url, opts);
@@ -140,7 +184,121 @@ async function api(url, opts) {
   if (!r.ok || d.error) throw new Error(d.error || ("HTTP " + r.status));
   return d;
 }
+async function init() {
+  document.getElementById("samples").innerHTML = SAMPLES.map((s,i)=>
+    `<span class="chip" onclick="useSample(${i})">${s.slice(0,18)}…</span>`).join("");
+  try {
+    const d = await api("/api/state");
+    applyState(d);
+  } catch(e) { toast("状态加载失败: " + e.message, "err"); }
+}
+function useSample(i) {
+  const ta = document.getElementById("texts");
+  ta.value = ta.value ? ta.value + "\n" + SAMPLES[i] : SAMPLES[i];
+  ta.focus();
+}
+function applyState(d) {
+  curMode = d.mode || "general";
+  curLabels = d.labels && d.labels.length ? d.labels : ["负面","正面","中性"];
+  const pill = document.getElementById("mode-pill");
+  pill.textContent = curMode === "general" ? "内置通用模型" : "自定义数据集模型";
+  pill.className = "mode-pill " + curMode;
+  document.getElementById("st-dataset").textContent = d.dataset_name || "—";
+  document.getElementById("st-samples").textContent = (d.n_train||0).toLocaleString()+" / "+(d.n_test||0).toLocaleString();
+  document.getElementById("st-labels").textContent = curLabels.join(" / ");
+  const mets = Object.values(d.metrics||{});
+  const best = mets.slice().sort((a,b)=>(b.f1_macro??b.f1??0)-(a.f1_macro??a.f1??0))[0];
+  document.getElementById("st-best").textContent = best ? (best.name+" "+(best.f1_macro??best.f1)) : "—";
+  document.getElementById("reset-btn").classList.toggle("hidden", curMode !== "custom");
+  document.getElementById("predict-ds-btn").classList.toggle("hidden", d.mode === "custom" ? false : !(d.columns&&d.columns.length));
+  renderMetrics(d.metrics||{}, d.general_info, curMode);
+}
+function renderMetrics(metrics, ginfo, mode) {
+  const rows = Object.values(metrics);
+  const top = document.getElementById("res-top");
+  top.innerHTML = `<div class="res-card" style="background:#f4f7fb;border-radius:9px;padding:12px;text-align:center"><div class="num" style="font-size:19px;font-weight:700;color:var(--accent)">${rows.length}</div><div class="lab" style="font-size:12px;color:var(--muted)">参与对比的模型</div></div>
+    <div class="res-card" style="background:#f4f7fb;border-radius:9px;padding:12px;text-align:center"><div class="num" style="font-size:19px;font-weight:700;color:var(--accent)">${curLabels.length}</div><div class="lab" style="font-size:12px;color:var(--muted)">情感类别</div></div>
+    <div class="res-card" style="background:#f4f7fb;border-radius:9px;padding:12px;text-align:center"><div class="num" style="font-size:19px;font-weight:700;color:var(--accent)">${ginfo&&ginfo.final_rows?ginfo.final_rows.toLocaleString():"—"}</div><div class="lab" style="font-size:12px;color:var(--muted)">数据集规模</div></div>`;
+  let h = `<thead><tr><th>模型</th><th>Accuracy</th><th>Precision(宏)</th><th>Recall(宏)</th><th>F1(宏)</th><th>耗时(s)</th><th>特征维度</th></tr></thead><tbody>`;
+  const sorted = rows.slice().sort((a,b)=>(b.f1_macro??b.f1??0)-(a.f1_macro??a.f1??0));
+  sorted.forEach((m,i)=>{
+    h += `<tr class="${i===0?"hl":""}"><td>${m.name}</td><td>${m.accuracy??"—"}</td>
+      <td>${m.precision_macro??m.precision??"—"}</td><td>${m.recall_macro??m.recall??"—"}</td>
+      <td><b>${m.f1_macro??m.f1??"—"}</b></td><td>${m.train_s??"—"}</td><td>${m.vocab??"—"}</td></tr>`;
+  });
+  h += "</tbody>";
+  document.getElementById("restable").innerHTML = h;
+  document.getElementById("res-note").innerHTML = mode === "general"
+    ? `内置模型在<b>多领域三分类数据集</b>（评论 + 社交媒体，共 ${ginfo&&ginfo.final_rows?ginfo.final_rows.toLocaleString():"3万"} 条，三类各 1 万）的独立测试集上评估，宏平均 F1。黄色高亮为最优。数据集来源：ChnSentiCorp 商品/酒店评论 + weibo_senti_100k 社交媒体 + seamew/Weibo 的 none（中性）类。`
+    : `指标在自定义数据集的独立测试集上计算，宏平均 F1。黄色高亮为最优。`;
+}
 
+async function predict() {
+  const txt = document.getElementById("texts").value.trim();
+  if (!txt) return toast("请输入待分析文本", "err");
+  doPredict({texts: txt.split(/\n+/).map(s=>s.trim()).filter(Boolean)});
+}
+async function predictDataset() { doPredict({predict_all:true}); }
+async function doPredict(payload) {
+  const btn = document.querySelector("#sec-predict button.green") || document.querySelector("button.green");
+  btn.disabled = true;
+  try {
+    const d = await api("/api/predict", {method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(payload)});
+    curLabels = d.labels && d.labels.length ? d.labels : curLabels;
+    renderPred(d);
+  } catch(e) { toast("分析失败: " + e.message, "err"); }
+  finally { btn.disabled = false; }
+}
+function niceLabel(l) {
+  const s = String(l);
+  if (s === "1" || s.toLowerCase() === "positive" || s === "正面") return "正面";
+  if (s === "0" || s.toLowerCase() === "negative" || s === "负面") return "负面";
+  if (s === "2" || s.toLowerCase() === "neutral" || s === "中性") return "中性";
+  return s;
+}
+function clsOf(lab) { return lab.includes("正")?"pos":lab.includes("负")?"neg":lab.includes("中")?"mid":"other"; }
+function probBar(probs, labels) {
+  if (!probs || !labels) return "";
+  const order = ["负面","正面","中性"].filter(l=>l in probs);
+  const labels2 = order.length ? order : labels;
+  let bars = `<div class="pbar">`;
+  const cls = {"负面":"pneg","正面":"ppos","中性":"pmid"};
+  labels2.forEach(l=>{ bars += `<i class="${cls[l]||"pmid"}" style="width:${(probs[l]||0)*100}%"></i>`; });
+  bars += `</div><div class="plabels">`;
+  labels2.forEach(l=>{ bars += `<b>${l}</b> ${((probs[l]||0)*100).toFixed(0)}%　`; });
+  return bars + `</div>`;
+}
+function renderPred(d) {
+  const names = Object.values(d.models).map(m=>m.name);
+  let h = `<thead><tr><th style="min-width:190px">文本</th>` +
+    names.map(n=>`<th>${n}</th>`).join("") + "</tr></thead><tbody>";
+  d.texts.forEach((t,i)=>{
+    h += `<tr><td>${t.slice(0,70)}</td>`;
+    Object.values(d.models).forEach(m=>{
+      const it = m.items[i];
+      const lab = niceLabel(it.label);
+      h += `<td class="pcell"><span class="tag ${clsOf(lab)}">${lab}</span> <span style="color:var(--muted);font-size:12px">${(it.confidence*100).toFixed(1)}%</span>${probBar(it.probs, d.labels)}</td>`;
+    });
+    h += "</tr>";
+  });
+  h += "</tbody>";
+  document.getElementById("predtable").innerHTML = h;
+  lastPred = d.texts.map((t,i)=>{
+    const row = {text:t};
+    Object.entries(d.models).forEach(([k,m])=>{
+      const it = m.items[i];
+      row[m.name+"_标签"] = it.label;
+      row[m.name+"_置信度"] = it.confidence;
+      if (it.probs) Object.entries(it.probs).forEach(([l,p])=>row[m.name+"_"+l+"概率"]=p);
+    });
+    return row;
+  });
+  document.getElementById("export-info").innerHTML = `已分析 <b>${d.texts.length}</b> 条文本，对比 <b>${names.length}</b> 个模型，类别：${(d.labels||curLabels).join(" / ")}。
+    <button class="ghost" onclick="exportCSV()" style="margin-left:10px">导出结果为 CSV</button>`;
+}
+
+function setStatus(s) { document.getElementById("status").textContent = s; }
 async function uploadFile() {
   const f = document.getElementById("file").files[0];
   if (!f) return toast("请先选择文件", "err");
@@ -163,15 +321,10 @@ async function uploadPaste() {
   } catch(e) { toast("解析失败: " + e.message, "err"); }
   finally { setStatus(""); }
 }
-function setStatus(s) { document.getElementById("status").textContent = s; }
-
 function showDataset(d) {
   const tc = document.getElementById("textcol"), lc = document.getElementById("labelcol");
   tc.innerHTML = ""; lc.innerHTML = '<option value="">（无标签，仅预测）</option>';
-  d.columns.forEach(c => {
-    tc.add(new Option(c, c));
-    lc.add(new Option(c, c));
-  });
+  d.columns.forEach(c => { tc.add(new Option(c, c)); lc.add(new Option(c, c)); });
   if (d.suggest_text) tc.value = d.suggest_text;
   if (d.suggest_label) lc.value = d.suggest_label;
   document.getElementById("models").innerHTML = Object.entries(MODEL_NAMES).map(([k,v],i) =>
@@ -181,10 +334,7 @@ function showDataset(d) {
   info.innerHTML = `<b>${d.n_rows} 条数据，${d.columns.length} 列</b>　自动识别：文本列 <b>${d.suggest_text||"未识别，请手动选"}</b>，标签列 <b>${d.suggest_label||"未识别"}</b>
     <div style="margin-top:8px"><div class="scroll"><table><thead><tr>${d.columns.map(c=>`<th>${c}</th>`).join("")}</tr></thead>
     <tbody>${d.preview.map(r=>`<tr>${d.columns.map(c=>`<td>${String(r[c]??"").slice(0,40)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
-  document.getElementById("sec-result").classList.add("hidden");
-  document.getElementById("sec-predict").classList.add("hidden");
 }
-
 async function train() {
   const text_col = document.getElementById("textcol").value;
   const label_col = document.getElementById("labelcol").value;
@@ -196,86 +346,20 @@ async function train() {
   try {
     const d = await api("/api/train", {method:"POST", headers:{"Content-Type":"application/json"},
       body:JSON.stringify({text_col, label_col, models, test_size:parseFloat(document.getElementById("tsize").value)})});
-    const sec = document.getElementById("sec-result"); sec.classList.remove("hidden");
-    const ok = d.models.filter(m=>!m.error);
-    const top = document.getElementById("res-top");
-    top.innerHTML = `<div class="res-card"><div class="num">${d.n_train}</div><div class="lab">训练样本</div></div>
-      <div class="res-card"><div class="num">${d.n_test}</div><div class="lab">测试样本</div></div>
-      <div class="res-card"><div class="num">${ok.length}</div><div class="lab">成功训练模型</div></div>
-      <div class="res-card"><div class="num">${d.labels.length||"—"}</div><div class="lab">标签类别数</div></div>`;
-    let h = `<thead><tr><th>模型</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th><th>耗时(s)</th><th>特征维度</th><th>状态</th></tr></thead><tbody>`;
-    const sorted = ok.slice().sort((a,b)=>(b.f1||0)-(a.f1||0));
-    sorted.forEach((m,i)=>{ h += `<tr class="${i===0?"hl":""}"><td>${m.name}</td>
-      <td>${m.accuracy??"—"}</td><td>${m.precision??"—"}</td><td>${m.recall??"—"}</td>
-      <td><b>${m.f1??"—"}</b></td><td>${m.train_s}</td><td>${m.vocab}</td>
-      <td class="ok">完成</td></tr>`; });
-    d.models.filter(m=>m.error).forEach(m=>{ h += `<tr><td>${m.name}</td><td colspan="6" class="bad">${m.error}</td></tr>`; });
-    h += "</tbody>";
-    document.getElementById("restable").innerHTML = h;
-    document.getElementById("res-note").innerHTML = d.has_label
-      ? `指标在独立测试集（${d.n_test} 条）上计算；F1 为宏平均。黄色高亮行为当前最优。训练好模型后，到下方输入文本进行多模型对比。`
-      : `你的数据集没有标签列：系统先用一个内置情感词典为文本生成伪标签，再用它训练模型（因此不提供可信的评估指标）。这适合"只有文本、想快速看各模型怎么判"的场景；若要准确的模型，请提供带标签的数据集。`;
-    document.getElementById("sec-predict").classList.remove("hidden");
-    toast("训练完成", "ok");
-    sec.scrollIntoView({behavior:"smooth"});
+    toast("训练完成，已切换到自定义模型", "ok");
+    const st = await api("/api/state"); applyState(st);
+    document.querySelector("#adv").open = false;
+    document.getElementById("mode-pill").scrollIntoView({behavior:"smooth"});
   } catch(e) { toast("训练失败: " + e.message, "err"); }
   finally { btn.disabled = false; btn.textContent = "开始训练"; }
 }
-
-async function predict() {
-  const txt = document.getElementById("texts").value.trim();
-  if (!txt) return toast("请输入待分析文本", "err");
-  const texts = txt.split(/\n+/).map(s=>s.trim()).filter(Boolean);
-  doPredict({texts});
-}
-async function predictDataset() { doPredict({predict_all:true}); }
-
-async function doPredict(payload) {
-  const btn = document.querySelector("#sec-predict button.green");
-  btn.disabled = true;
+async function resetGeneral() {
   try {
-    const d = await api("/api/predict", {method:"POST", headers:{"Content-Type":"application/json"},
-      body:JSON.stringify(payload)});
-    renderPred(d);
-  } catch(e) { toast("分析失败: " + e.message, "err"); }
-  finally { btn.disabled = false; }
+    await api("/api/reset_general", {method:"POST", headers:{"Content-Type":"application/json"}, body:"{}"});
+    const st = await api("/api/state"); applyState(st);
+    toast("已切回内置通用三分类模型", "ok");
+  } catch(e) { toast("切换失败: " + e.message, "err"); }
 }
-
-function niceLabel(l) {
-  const s = String(l);
-  if (s === "1" || s.toLowerCase() === "positive" || s === "正面") return "正面";
-  if (s === "0" || s.toLowerCase() === "negative" || s === "负面") return "负面";
-  return s;
-}
-function renderPred(d) {
-  const names = Object.values(d.models).map(m=>m.name);
-  let h = `<thead><tr><th style="min-width:180px">文本</th>` +
-    names.map(n=>`<th>${n}</th>`).join("") + "</tr></thead><tbody>";
-  d.texts.forEach((t,i)=>{
-    h += `<tr><td>${t.slice(0,60)}</td>`;
-    Object.values(d.models).forEach(m=>{
-      const it = m.items[i];
-      const lab = niceLabel(it.label);
-      const cls = lab.includes("正")?"pos":lab.includes("负")?"neg":"other";
-      h += `<td><span class="tag ${cls}">${lab}</span> <span style="color:var(--muted);font-size:12px">${(it.confidence*100).toFixed(1)}%</span></td>`;
-    });
-    h += "</tr>";
-  });
-  h += "</tbody>";
-  document.getElementById("predtable").innerHTML = h;
-  lastPred = d.texts.map((t,i)=>{
-    const row = {text:t};
-    Object.entries(d.models).forEach(([k,m])=>{
-      row[m.name+"_标签"] = m.items[i].label;
-      row[m.name+"_置信度"] = m.items[i].confidence;
-    });
-    return row;
-  });
-  const ei = document.getElementById("export-info");
-  ei.innerHTML = `已分析 <b>${d.texts.length}</b> 条文本，对比 <b>${names.length}</b> 个模型。
-    <button class="ghost" onclick="exportCSV()" style="margin-left:10px">导出结果为 CSV</button>`;
-}
-
 function exportCSV() {
   if (!lastPred.length) return toast("还没有分析结果", "err");
   fetch("/api/download", {method:"POST", headers:{"Content-Type":"application/json"},
@@ -287,7 +371,8 @@ function exportCSV() {
       URL.revokeObjectURL(url);
     }).catch(e=>toast("导出失败: "+e.message, "err"));
 }
-console.log("workbench v3.0");
+init();
+console.log("workbench v4.0 · 通用三分类 · 任意文本");
 </script>
 </body>
 </html>

@@ -1,0 +1,6 @@
+[ok] 预加载 6 个通用三分类模型，标签=['负面', '正面', '中性']
+ * Serving Flask app 'workbench_server'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:8766
+Press CTRL+C to quit

@@ -1,0 +1,48 @@
+{
+  "raw_rows": 190120,
+  "after_len_filter": 188519,
+  "after_dedup": 183526,
+  "final_rows": 30000,
+  "per_class_target": 10000,
+  "split_sizes": {
+    "train": 24000,
+    "valid": 3000,
+    "test": 3000
+  },
+  "label_names": {
+    "0": "负面",
+    "1": "正面",
+    "2": "中性"
+  },
+  "class_counts": {
+    "0": 10000,
+    "1": 10000,
+    "2": 10000
+  },
+  "domain_counts": {
+    "社交媒体": 23000,
+    "评论": 7000
+  },
+  "split_class_counts": {
+    "train": {
+      "0": 8000,
+      "1": 8000,
+      "2": 8000
+    },
+    "valid": {
+      "0": 1000,
+      "1": 1000,
+      "2": 1000
+    },
+    "test": {
+      "0": 1000,
+      "1": 1000,
+      "2": 1000
+    }
+  },
+  "sources": [
+    "ChnSentiCorp(酒店/商品评论)",
+    "weibo_senti_100k(社交媒体)",
+    "seamew/Weibo 8类(社交媒体,含none中性)"
+  ]
+}
