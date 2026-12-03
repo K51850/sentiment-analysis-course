@@ -4,3 +4,4 @@ results/checkpoints/
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+results/demo_server.log
