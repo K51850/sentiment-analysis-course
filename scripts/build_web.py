@@ -2,6 +2,7 @@
 """生成本地演示网页 web/index.html（自包含：数据与图片全部内嵌）。
 
 用法: python scripts/build_web.py
+注意: 本脚本停在 v1.1，web/index.html 已手工演进到 v1.2，重跑会覆盖现有页面。
 """
 import base64
 import json
