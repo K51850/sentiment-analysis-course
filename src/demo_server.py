@@ -15,6 +15,7 @@
 """
 import json
 import os
+import re
 import sys
 import threading
 import time
@@ -103,6 +104,57 @@ def _warmup():
         except Exception as e:  # noqa: BLE001
             print(f"[demo_server] 预热 {m} 失败: {e}")
     print("[demo_server] 全部模型预热完成")
+
+
+# ---------------- 有效文本量 / 截断 / 判断状态 ----------------
+UNCERTAIN_MARGIN = 0.10   # 五模型都落在 0.5±0.10 内，视为"没有明显倾向"
+MIN_TOKENS = 2            # 少于 2 个有效词不足以判断
+
+
+def _text_stat(text):
+    """有效字符数、有效词数、是否被 MAX_LEN 截断。"""
+    cleaned, _ = _clean_trace(text)
+    toks = pp.tokenize(text)
+    n_tok = len(toks)
+    return {
+        "n_char": len(cleaned.replace(" ", "")),
+        "n_token": n_tok,
+        "max_len": MAX_LEN,
+        "truncated": n_tok > MAX_LEN,
+        "n_cut": max(0, n_tok - MAX_LEN),
+        "used_token": min(n_tok, MAX_LEN),
+    }
+
+
+def _status(stat, probs):
+    """给出明确状态，避免对无效文本强行下结论。"""
+    if stat["n_char"] == 0 or stat["n_token"] == 0:
+        return {"code": "empty", "label": "无有效文本",
+                "detail": "清洗后没有剩下任何中英文内容（可能全是表情、标点或链接），"
+                          "模型拿不到可分析的词，因此不给判断。"}
+    if stat["n_token"] < MIN_TOKENS:
+        return {"code": "too_short", "label": "有效文本不足",
+                "detail": f"清洗后只剩 {stat['n_token']} 个有效词，低于判断门槛（{MIN_TOKENS} 词）。"
+                          "下面的分数可以看，但不构成对这段文本的判断。"}
+    if probs and max(abs(p - 0.5) for p in probs) < UNCERTAIN_MARGIN:
+        return {"code": "uncertain", "label": "模型判断不确定",
+                "detail": "五个模型的正面倾向全部挤在 0.5 附近，说明这段文本没有明显的情感倾向。"
+                          "二分类只能勉强选边，不能当作「中性」的识别结果——"
+                          "真正的中性判定需要中性样本参与训练。"}
+    return {"code": "ok", "label": "正常判断", "detail": ""}
+
+
+def _consensus(probs_by_model):
+    """五个模型的票数与共识。"""
+    n = len(probs_by_model)
+    n_pos = sum(1 for p in probs_by_model if p >= 0.5)
+    n_neg = n - n_pos
+    if n_pos * 2 == n:
+        label = "分歧"
+    else:
+        label = LABEL_NAMES[1] if n_pos * 2 > n else LABEL_NAMES[0]
+    return {"n_pos": n_pos, "n_neg": n_neg, "consensus": label,
+            "agree": max(n_pos, n_neg), "n_models": n}
 
 
 # ---------------- 批量推理（拼 batch 前向，比逐条快数倍） ----------------
@@ -216,7 +268,7 @@ def api_predict():
 
 @app.post("/api/predict_all")
 def api_predict_all():
-    """五个模型跑同一段文本，并给出判定一致率。"""
+    """五个模型跑同一段文本，并给出判定一致率与可分析性状态。"""
     data = request.get_json(silent=True) or {}
     text = str(data.get("text", "")).strip()
     if not text:
@@ -234,25 +286,83 @@ def api_predict_all():
         items.append(r)
 
     ok = [r for r in items if "error" not in r]
-    n = len(ok)
-    n_pos = sum(1 for r in ok if r["label"] == LABEL_NAMES[1])
-    n_neg = n - n_pos
-    if n_pos > n_neg:
-        consensus = LABEL_NAMES[1]
-    elif n_neg > n_pos:
-        consensus = LABEL_NAMES[0]
-    else:
-        consensus = "分歧"
+    probs = [r["prob_pos"] for r in ok]
+    vote = _consensus(probs)
+    stat = _text_stat(text)
+    status = _status(stat, probs)
 
     return jsonify({
         "text": text,
-        "consensus": consensus,
-        "n_models": n,
-        "n_pos": n_pos,
-        "n_neg": n_neg,
-        "agreement": round(max(n_pos, n_neg) / n, 4) if n else 0,
+        "consensus": vote["consensus"],
+        "n_models": vote["n_models"],
+        "n_pos": vote["n_pos"],
+        "n_neg": vote["n_neg"],
+        "agreement": round(vote["agree"] / vote["n_models"], 4) if vote["n_models"] else 0,
+        "mean_prob_pos": round(sum(probs) / len(probs), 4) if probs else None,
         "total_ms": round((time.perf_counter() - t_all) * 1000, 1),
+        "stat": stat,
+        "status": status,
         "results": items,
+    })
+
+
+MAX_SEGMENTS = 80
+_SENT_SPLIT = re.compile(r"(?<=[。！？!?；;…\n])")
+
+
+def _split_segments(text, mode):
+    """按句或按段切分，保留原文顺序。"""
+    if mode == "paragraph":
+        parts = re.split(r"\n+", text)
+    else:
+        parts = _SENT_SPLIT.split(text)
+    return [p.strip() for p in parts if p and p.strip()]
+
+
+@app.post("/api/segment")
+def api_segment():
+    """逐句/逐段分析：每段跑一遍五模型，返回情感变化曲线所需的数据。"""
+    data = request.get_json(silent=True) or {}
+    text = str(data.get("text", "")).strip()
+    mode = str(data.get("mode", "sentence"))
+    if not text:
+        return jsonify({"error": "text 为空"}), 400
+    if mode not in ("sentence", "paragraph"):
+        return jsonify({"error": f"未知切分方式 {mode}"}), 400
+
+    segs = _split_segments(text, mode)
+    dropped = max(0, len(segs) - MAX_SEGMENTS)
+    segs = segs[:MAX_SEGMENTS]
+    if not segs:
+        return jsonify({"mode": mode, "n": 0, "segments": [], "dropped": 0})
+
+    t_all = time.perf_counter()
+    toks = [pp.tokenize(s) for s in segs]
+    probs = {m: _batch_probs(segs, m, toks) for m in MODEL_ORDER}
+
+    rows = []
+    for i, s in enumerate(segs):
+        ps = [probs[m][i] for m in MODEL_ORDER]
+        vote = _consensus(ps)
+        st = _text_stat(s)
+        rows.append({
+            "i": i,
+            "text": s,
+            "n_token": st["n_token"],
+            "prob_pos": round(sum(ps) / len(ps), 4),
+            "n_pos": vote["n_pos"],
+            "agree": vote["agree"],
+            "consensus": vote["consensus"],
+            "status": _status(st, ps)["code"],
+            "probs": {m: round(probs[m][i], 4) for m in MODEL_ORDER},
+        })
+
+    return jsonify({
+        "mode": mode,
+        "n": len(rows),
+        "dropped": dropped,
+        "elapsed_ms": round((time.perf_counter() - t_all) * 1000, 1),
+        "segments": rows,
     })
 
 
@@ -295,7 +405,8 @@ def api_batch():
     prob_pos = {m: _batch_probs(texts, m, toks) for m in MODEL_ORDER}
     elapsed_ms = (time.perf_counter() - t_all) * 1000
 
-    items, per_model = [], {m: {"pos": 0, "conf_sum": 0.0, "hit": 0} for m in MODEL_ORDER}
+    items, per_model = [], {m: {"pos": 0, "conf_sum": 0.0, "pos_sum": 0.0, "hit": 0}
+                            for m in MODEL_ORDER}
     for i, text in enumerate(texts):
         probs = {m: prob_pos[m][i] for m in MODEL_ORDER}
         votes = {m: (1 if probs[m] >= 0.5 else 0) for m in MODEL_ORDER}
@@ -307,6 +418,7 @@ def api_batch():
         for m in MODEL_ORDER:
             per_model[m]["pos"] += votes[m]
             per_model[m]["conf_sum"] += max(probs[m], 1 - probs[m])
+            per_model[m]["pos_sum"] += probs[m]
             if lab is not None:
                 per_model[m]["hit"] += int(votes[m] == lab)
 
@@ -347,12 +459,14 @@ def api_batch():
             "unanimous_rate": round((n - n_split) / n, 4) if n else 0,
             "mean_conf": round(sum(max(x["mean_prob"], 1 - x["mean_prob"])
                                    for x in items) / n, 4) if n else 0,
+            "mean_prob_pos": round(sum(x["mean_prob"] for x in items) / n, 4) if n else 0,
             "miss": (n - n_hit) if labels else None,
             "accuracy": round(n_hit / n, 4) if labels else None,
         },
         "per_model": {
             m: {"pos": v["pos"], "pos_rate": round(v["pos"] / n, 4),
                 "mean_conf": round(v["conf_sum"] / n, 4),
+                "mean_prob_pos": round(v["pos_sum"] / n, 4),
                 "accuracy": round(v["hit"] / n, 4) if labels else None} for m, v in per_model.items()
         },
         "items": items,

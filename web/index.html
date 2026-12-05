@@ -18,7 +18,8 @@ header p { margin:0; color:#b8c6d4; font-size:14px; }
           border-radius:10px; margin-left:10px; vertical-align:middle; }
 main { max-width:1080px; margin:0 auto; padding:28px 20px 60px; }
 section { background:var(--card); border:1px solid var(--line); border-radius:12px;
-           padding:26px 28px; margin-top:26px; box-shadow:0 1px 4px rgba(0,0,0,.04); }
+           padding:26px 28px; margin-top:26px; box-shadow:0 1px 4px rgba(0,0,0,.04);
+           scroll-margin-top:86px; }
 h2 { margin:0 0 14px; font-size:20px; border-left:4px solid var(--accent); padding-left:12px; }
 h3 { font-size:16px; margin:18px 0 8px; }
 h4 { font-size:14px; margin:14px 0 6px; color:var(--muted); }
@@ -170,6 +171,75 @@ code { background:#eef1f5; padding:2px 6px; border-radius:4px; font-size:13px; }
 .ids { font-family:Consolas,"Courier New",monospace; font-size:12.5px; color:#45606f;
        background:#f4f7fb; border:1px solid var(--line); border-radius:8px;
        padding:10px 12px; word-break:break-all; line-height:1.9; }
+/* ---------- 工作台导航 ---------- */
+.tabs { position:sticky; top:0; z-index:20; display:flex; gap:6px; margin:24px 0 0;
+        padding:6px; background:rgba(246,248,250,.92); backdrop-filter:blur(6px);
+        border:1px solid var(--line); border-radius:12px; }
+.tab { flex:1; padding:10px 12px; border:none; border-radius:8px; background:transparent;
+       color:#5b6b7a; font-size:14px; font-family:inherit; cursor:pointer; transition:.15s; }
+.tab:hover { background:#eaeff5; color:var(--ink); }
+.tab.on { background:var(--ink); color:#fff; font-weight:600; }
+.tab small { display:block; font-size:11px; font-weight:400; opacity:.65; margin-top:1px; }
+
+/* ---------- 结果状态 ---------- */
+.state { display:flex; gap:11px; align-items:flex-start; padding:12px 16px; border-radius:10px;
+         border:1px solid var(--line); margin-bottom:14px; font-size:13.5px; line-height:1.7; }
+.state b { display:block; font-size:14.5px; margin-bottom:2px; }
+.state .ic { font-size:18px; line-height:1.35; }
+.state.warn { background:#fff8e6; border-color:#f2e3b3; color:#7a6119; }
+.state.bad { background:#fdecea; border-color:#f5c6c2; color:#8f3128; }
+.state.ok { background:#f4f7fb; border-color:var(--line); color:#45606f; }
+.trunc { margin:10px 0 0; padding:9px 13px; font-size:12.5px; line-height:1.7; color:#8a6d1f;
+         background:#fff8e6; border:1px solid #f2e3b3; border-radius:8px; }
+.trunc b { color:#7a6119; }
+
+/* ---------- 正负倾向双段条 ---------- */
+.pbar2 { position:relative; display:flex; height:9px; border-radius:5px; overflow:hidden;
+         background:#eef1f5; }
+.pbar2 .lp { background:#f0a8a2; }
+.pbar2 .rp { background:#7fd3a4; }
+.pbar2 .mid { position:absolute; left:50%; top:-3px; bottom:-3px; width:1px; background:#9aa7b3; }
+.cmp .m .num b { font-weight:600; }
+.legend { display:flex; gap:16px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:8px; }
+.legend s { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:5px; }
+
+#sec-cross th:first-child, #sec-cross td:first-child { white-space:nowrap; }
+#sec-cross th:nth-child(3) { white-space:nowrap; }
+/* ---------- 折叠块 ---------- */
+.fold { margin-top:12px; }
+.foldhead { display:flex; align-items:center; gap:9px; width:100%; padding:9px 13px;
+            border:1px solid var(--line); border-radius:9px; background:#fbfcfe;
+            color:#3d5568; font-size:13px; font-family:inherit; cursor:pointer; transition:.15s; }
+.foldhead:hover { border-color:#b3c2d3; background:#f4f7fb; }
+.foldhead .fh-s { margin-left:auto; font-size:12px; color:var(--muted); }
+.foldhead .cr { font-size:10px; color:var(--muted); transition:transform .25s; }
+.foldhead[aria-expanded=true] .cr { transform:rotate(180deg); }
+.foldbody { margin-top:10px; }
+
+/* ---------- 逐句分析 ---------- */
+.segbar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:14px 0 4px; }
+.segbar .stat { margin-left:auto; font-size:12.5px; color:var(--muted); }
+.segchart { margin:14px 0 4px; border:1px solid var(--line); border-radius:10px; background:#fff;
+            padding:10px 6px 2px; }
+.segchart svg { display:block; width:100%; height:auto; }
+.keyrow { display:flex; gap:10px; flex-wrap:wrap; margin:12px 0 2px; }
+.keycard { flex:1 1 300px; border:1px solid var(--line); border-left:3px solid #1e8e5a;
+           border-radius:0 9px 9px 0; padding:9px 13px; background:#fbfcfe; font-size:13px; }
+.keycard.neg { border-left-color:#c0392b; }
+.keycard .kh { font-size:12px; color:var(--muted); margin-bottom:3px; }
+.keycard .kt { color:#3d5568; }
+.segl { margin-top:12px; }
+.segrow { display:flex; gap:11px; align-items:flex-start; padding:10px 2px;
+          border-top:1px dashed var(--line); font-size:13px; }
+.segrow:first-child { border-top:none; }
+.segrow .no { flex:none; width:22px; height:22px; border-radius:50%; background:#eef2f7;
+              color:#5b6b7a; font-size:11.5px; display:flex; align-items:center;
+              justify-content:center; margin-top:2px; }
+.segrow .body { flex:1; min-width:0; }
+.segrow .tx { color:#45606f; margin-bottom:6px; line-height:1.65; }
+.segrow .meta2 { display:flex; justify-content:space-between; font-size:11.5px;
+                 color:var(--muted); margin-top:5px; }
+.segrow .side { flex:none; width:52px; text-align:right; font-size:12px; }
 /* ---------- 实验图表翻页图册 ---------- */
 .fb-hint { margin:-6px 0 14px; font-size:12.5px; color:var(--muted); }
 .fb-stage { position:relative; padding:18px 58px 16px; border:1px solid var(--line); border-radius:14px;
@@ -241,15 +311,23 @@ code { background:#eef1f5; padding:2px 6px; border-radius:4px; font-size:13px; }
 </head>
 <body>
 <header>
-  <h1>中文情感分析课程设计 <span class="badge">v1.2</span></h1>
-  <p>中文短文本情感二分类 · 训练语料 ChnSentiCorp 评论集 · 传统机器学习 vs 深度学习 · 10 组模型横向对比</p>
+  <h1>中文情感分析工作台 <span class="badge">v1.3</span></h1>
+  <p>通用中文文本情感分析 · 训练语料 ChnSentiCorp 酒店评论 · 10 组模型离线评估，其中 5 组提供在线推理</p>
 </header>
 <main>
+<nav class="tabs" id="tabs">
+  <button class="tab on" data-pane="text">文本分析<small>单条输入 · 逐句结果</small></button>
+  <button class="tab" data-pane="batch">批量分析<small>导入 · 统计 · 导出</small></button>
+  <button class="tab" data-pane="exp">实验与评估<small>指标 · 图表 · 错误分析</small></button>
+</nav>
 
-<section>
-  <h2>在线演示（五模型并排对比）</h2>
+<section data-pane="text" id="sec-input">
+  <h2>文本分析</h2>
+  <p>输入任意中文文本——评论、影评、微博、聊天记录、新闻、客观陈述都可以。五个模型同时判断情感倾向，
+  并给出<strong>正面倾向得分</strong>与模型间一致情况。文本过短、洗不出有效词、或模型本身没有倾向时，
+  这里会明确标注状态，而不是硬给一个结论。</p>
   <div class="demo-box">
-    <textarea id="txt" placeholder="随便输入一段中文：影评、数码、外卖、客服对话、微博、新闻标题都行。也可点下方标签快速填充示例。"></textarea>
+    <textarea id="txt" placeholder="随便输入一段中文：影评、数码、外卖、客服对话、微博、新闻标题、聊天记录都行。也可点下方标签快速填充示例。"></textarea>
     <button id="go" onclick="run()">全部模型预测</button>
   </div>
   <div class="samples" id="samples"><span class="s-label">多领域示例：</span></div>
@@ -258,25 +336,49 @@ code { background:#eef1f5; padding:2px 6px; border-radius:4px; font-size:13px; }
     当前页面是直接双击打开的静态文件，在线演示不可用。请在项目目录运行
     <code>python src/demo_server.py</code> 后访问 <code>http://127.0.0.1:8765</code>。
   </div>
-  <div class="note">五个模型同时推理同一段文本，看的是"同一条输入不同算法怎么判"。两点要提醒：一致率高不等于正确率高——模型对训练域外的文本（陈述句、新闻、说明书）经常给出高置信的错误判断，"中性边界"那个例子就是典型；反过来，五模型一致但置信度都挤在 0.5~0.6 时，说明这段文本本身没有明显倾向，二分类是在逼着它选边。</div>
+  <div class="note">两点口径要提醒：<strong>一致率高不等于正确率高</strong>——模型对训练域外的文本（陈述句、新闻、说明书）经常给出高分的错误判断，"中性边界"那个例子就是典型；
+  反过来，五个模型都把倾向压在 0.5 附近时，说明这段文本本身没有明显情感，二分类是在逼着它选边，这种会单独标为"判断不确定"而不是"正常判断"。</div>
 </section>
 
-<section>
+<section data-pane="text" id="sec-seg">
+  <h2>逐句 / 分段分析</h2>
+  <p>长文本或混合情感的文本，整体一个标签会掩盖内部起伏。这里把输入按句或按段切开，每段单独跑一遍五模型，
+  再按原文顺序连成一条情感变化曲线。曲线只表示<strong>各段的相对高低</strong>，不代表绝对强度。
+  某一行的判定按<strong>五模型多数票</strong>，条形的长度是<strong>五模型正面倾向的平均值</strong>——
+  在临界（0.5 附近）时两者可能不一致，说明这段本来就是模棱两可的。</p>
+  <div class="segbar">
+    <button class="fbtn on" data-mode="sentence">按句</button>
+    <button class="fbtn" data-mode="paragraph">按段</button>
+    <span class="stat" id="segstat"></span>
+  </div>
+  <div id="segout"><p class="note">先在上方分析一段文本，这里会自动按句给出结果。</p></div>
+</section>
+
+<section data-pane="text" id="sec-pipe">
   <h2>文本是怎么被处理的</h2>
-  <p>模型看到的不是汉字，而是一串数字。下面是上面那段文本走完整条预处理链的每一步：清洗去噪 → jieba 分词 → 停用词过滤 → 查词表 → 编码成向量。在上方点击任意示例或输入文本，这里会同步更新。</p>
-  <div class="pipe" id="pipe"><p class="note">先在上面点一次预测，这里会展开那段文本的处理过程。</p></div>
+  <p>模型看到的不是汉字，而是一串数字。展开下面这条链，可以看到当前输入走完整条预处理路径的每一步：清洗去噪 → jieba 分词 → 停用词过滤 → 查词表 → 编码成向量。</p>
+  <div class="fold">
+    <button class="foldhead" aria-expanded="false"><span>展开处理链（清洗 → 分词 → 停用词 → 词表 → 编码）</span>
+      <span class="fh-s">跟随当前输入实时更新</span><span class="cr">&#9662;</span></button>
+    <div class="foldbody" hidden>
+      <div class="pipe" id="pipe"><p class="note">先在上面点一次预测，这里会展开那段文本的处理过程。</p></div>
+    </div>
+  </div>
 </section>
 
-<section>
-  <h2>批量评论分析</h2>
-  <p>单条演示证明「判得对」，批量分析证明「跑得动」。粘贴或上传一批评论，五个模型同时批量推理，给出正负面构成、模型间分歧和逐条结果。<strong>表格里每一行都来自一次真实的前向计算</strong>：1000 条评论五模型全跑约 1.2 秒（实测约 690 条/秒），这个数字就是对「能不能上线」的回答。</p>
+<section data-pane="batch" id="sec-batch">
+  <h2>批量文本分析</h2>
+  <p>单条演示证明「判得对」，批量分析证明「跑得动」以及「整批的构成是什么样」。一行一条文本，五个模型同时批量推理，
+  给出正负面构成、模型间分歧和逐条结果。<strong>表格里每一行都来自一次真实的前向计算。</strong>
+  下面的耗时与吞吐是<strong>本次运行实测</strong>，随机器负载和文本长度波动，不能当作线上服务的性能承诺。</p>
   <div class="bwrap">
-    <textarea id="btxt" placeholder="每行一条评论，例如：&#10;房间干净，前台很热情，早餐也丰富&#10;隔音太差，凌晨还在吵，不会再来了&#10;位置一般，价格偏高，性价比不高"></textarea>
+    <textarea id="btxt" placeholder="每行一条文本，例如：&#10;房间干净，前台很热情，早餐也丰富&#10;隔音太差，凌晨还在吵，不会再来了&#10;今天下午三点在三楼会议室开会"></textarea>
   </div>
   <div class="bact">
     <input type="file" id="bfile" accept=".txt,.csv" hidden>
     <button class="gbtn" id="bpick">选择文件（.txt / .csv）</button>
-    <button class="gbtn" id="bdemo">载入测试集样本 50 条</button>
+    <button class="gbtn" id="bmix">载入多领域示例 12 条</button>
+    <button class="gbtn" id="bdemo">载入带标签测试集 50 条</button>
     <button class="gbtn" id="bclear">清空</button>
     <span class="bcount" id="bcount">0 条 · 上限 2000</span>
     <button class="gbtn primary" id="brun">开始分析</button>
@@ -284,9 +386,9 @@ code { background:#eef1f5; padding:2px 6px; border-radius:4px; font-size:13px; }
   <div id="bres"></div>
 </section>
 
-<section>
+<section data-pane="exp" id="sec-overview">
   <h2>项目概览</h2>
-  <p>面向评论类中文文本，实现<strong>正面 / 负面</strong>情感自动分类。流程：数据整理与清洗 → 分词 / 去噪 / 编码 →
+  <p>以中文<strong>通用文本</strong>为分析对象，实现<strong>正面 / 负面</strong>情感自动分类。需要说清楚的是：训练与评测语料只有 ChnSentiCorp 酒店评论一种，所以模型在评论类文本上表现最好，跨到新闻、客观陈述、聊天等其他场景的适用程度见下方「跨场景适用性」表。流程：数据整理与清洗 → 分词 / 去噪 / 编码 →
   传统机器学习基线（TF-IDF + SVM / LR / NB）→ 深度模型（TextCNN、LSTM、BiLSTM、GRU、BERT）→
   多指标评估（Accuracy / Precision / Recall / F1 / AUC）→ 可视化对比与错误分析。</p>
   <div class="cards"><div class='card'><div class='num'>12,000</div><div class='lab'>原始样本</div></div><div class='card'><div class='num'>9,881</div><div class='lab'>清洗后</div></div><div class='card'><div class='num'>8,233</div><div class='lab'>训练集</div></div><div class='card'><div class='num'>839</div><div class='lab'>验证集</div></div><div class='card'><div class='num'>809</div><div class='lab'>测试集</div></div><div class='card'><div class='num'>37,951</div><div class='lab'>词表规模</div></div></div>
@@ -298,8 +400,10 @@ code { background:#eef1f5; padding:2px 6px; border-radius:4px; font-size:13px; }
   </ul>
 </section>
 
-<section>
+<section data-pane="exp" id="sec-models">
   <h2>十模型测试集结果（809 条）</h2>
+  <p>这 10 组是<strong>离线实验的全部参赛模型</strong>；其中只有 5 组（TextCNN / LSTM / BiLSTM / GRU / TF-IDF(char)+SVM）随页面提供在线推理，
+  另外 5 组（朴素贝叶斯、逻辑回归、线性 SVM、RBF-SVM、BERT）只参与离线评估——它们要么与已上线模型高度重复，要么（BERT）需要 GPU 与数秒级加载，放进实时演示不划算。</p>
   <div class="fb-single">
     <div class="fb-fig"><svg viewBox='0 0 960 452' role='img' aria-label='十模型 Accuracy 与 F1 对比'><rect x='0' y='0' width='960' height='452' fill='#fff'/><line x1='72' y1='352.0' x2='950' y2='352.0' stroke='#eef1f5' stroke-width='1'/><text x='60' y='356.0' font-size='11' fill='#9aa7b3' text-anchor='end'>0.75</text><line x1='72' y1='282.5' x2='950' y2='282.5' stroke='#eef1f5' stroke-width='1'/><text x='60' y='286.5' font-size='11' fill='#9aa7b3' text-anchor='end'>0.80</text><line x1='72' y1='213.0' x2='950' y2='213.0' stroke='#eef1f5' stroke-width='1'/><text x='60' y='217.0' font-size='11' fill='#9aa7b3' text-anchor='end'>0.85</text><line x1='72' y1='143.5' x2='950' y2='143.5' stroke='#eef1f5' stroke-width='1'/><text x='60' y='147.5' font-size='11' fill='#9aa7b3' text-anchor='end'>0.90</text><line x1='72' y1='74.0' x2='950' y2='74.0' stroke='#eef1f5' stroke-width='1'/><text x='60' y='78.0' font-size='11' fill='#9aa7b3' text-anchor='end'>0.95</text><line x1='72' y1='352' x2='950' y2='352' stroke='#c7d0da' stroke-width='1.5'/><rect x='82.9' y='145.4' width='30' height='206.6' fill='#e74c3c' rx='3'/><title>TF-IDF+NB Accuracy=0.8986</title><text x='97.9' y='139.4' font-size='9.5' fill='#e74c3c' text-anchor='middle'>0.899</text><rect x='118.9' y='125.4' width='30' height='226.6' fill='#3498db' rx='3'/><title>TF-IDF+NB F1=0.9130</title><text x='133.9' y='119.4' font-size='9.5' fill='#3498db' text-anchor='middle'>0.913</text><text x='115.9' y='368' font-size='11.5' fill='#5b6b7a' text-anchor='end' transform='rotate(-38 115.9 368)'>TF-IDF+NB</text><rect x='170.7' y='147.1' width='30' height='204.9' fill='#e74c3c' rx='3'/><title>TF-IDF+LR Accuracy=0.8974</title><text x='185.7' y='141.1' font-size='9.5' fill='#e74c3c' text-anchor='middle'>0.897</text><rect x='206.7' y='126.8' width='30' height='225.2' fill='#3498db' rx='3'/><title>TF-IDF+LR F1=0.9120</title><text x='221.7' y='120.8' font-size='9.5' fill='#3498db' text-anchor='middle'>0.912</text><text x='203.7' y='368' font-size='11.5' fill='#5b6b7a' text-anchor='end' transform='rotate(-38 203.7 368)'>TF-IDF+LR</text><rect x='258.5' y='143.6' width='30' height='208.4' fill='#e74c3c' rx='3'/><title>TF-IDF+SVM Accuracy=0.8999</title><text x='273.5' y='137.6' font-size='9.5' fill='#e74c3c' text-anchor='middle'>0.900</text><rect x='294.5' y='123.3' width='30' height='228.7' fill='#3498db' rx='3'/><title>TF-IDF+SVM F1=0.9145</title><text x='309.5' y='117.3' font-size='9.5' fill='#3498db' text-anchor='middle'>0.914</text><text x='291.5' y='368' font-size='11.5' fill='#5b6b7a' text-anchor='end' transform='rotate(-38 291.5 368)'>TF-IDF+SVM</text><rect x='346.3' y='142.0' width='30' height='210.0' fill='#e74c3c' rx='3'/><title>TF-IDF+SVM(RBF) Accuracy=0.9011</title><text x='361.3' y='136.0' font-size='9.5' fill='#e74c3c' text-anchor='middle'>0.901</text><rect x='382.3' y='122.8' width='30' height='229.2' fill='#3498db' rx='3'/><title>TF-IDF+SVM(RBF) F1=0.9149</title><text x='397.3' y='116.8' font-size='9.5' fill='#3498db' text-anchor='middle'>0.915</text><text x='379.3' y='368' font-size='11.5' fill='#5b6b7a' text-anchor='end' transform='rotate(-38 379.3 368)'>TF-IDF+SVM(RBF)</text><rect x='434.1' y='114.4' width='30' height='237.6' fill='#e74c3c' rx='3'/><title>TF-IDF(char)+SVM Accuracy=0.9209</title><text x='449.1' y='108.4' font-size='9.5' fill='#e74c3c' text-anchor='middle'>0.921</text><rect x='470.1' y='98.7' width='30' height='253.3' fill='#3498db' rx='3'/><title>TF-IDF(char)+SVM F1=0.9322</title><text x='485.1' y='92.7' font-size='9.5' fill='#3498db' text-anchor='middle'>0.932</text><text x='467.1' y='368' font-size='11.5' fill='#5b6b7a' text-anchor='end' transform='rotate(-38 467.1 368)'>TF-IDF(char)+SVM</text><rect x='521.9' y='140.3' width='30' height='211.7' fill='#e74c3c' rx='3'/><title>TextCNN Accuracy=0.9023</title><text x='536.9' y='134.3' font-size='9.5' fill='#e74c3c' text-anchor='middle'>0.902</text><rect x='557.9' y='119.2' width='30' height='232.8' fill='#3498db' rx='3'/><title>TextCNN F1=0.9175</title><text x='572.9' y='113.2' font-size='9.5' fill='#3498db' text-anchor='middle'>0.917</text><text x='554.9' y='368' font-size='11.5' fill='#5b6b7a' text-anchor='end' transform='rotate(-38 554.9 368)'>TextCNN</text><rect x='609.7' y='172.8' width='30' height='179.2' fill='#e74c3c' rx='3'/><title>LSTM Accuracy=0.8789</title><text x='624.7' y='166.8' font-size='9.5' fill='#e74c3c' text-anchor='middle'>0.879</text><rect x='645.7' y='148.8' width='30' height='203.2' fill='#3498db' rx='3'/><title>LSTM F1=0.8962</title><text x='660.7' y='142.8' font-size='9.5' fill='#3498db' text-anchor='middle'>0.896</text><text x='642.7' y='368' font-size='11.5' fill='#5b6b7a' text-anchor='end' transform='rotate(-38 642.7 368)'>LSTM</text><rect x='697.5' y='159.1' width='30' height='192.9' fill='#e74c3c' rx='3'/><title>BiLSTM Accuracy=0.8888</title><text x='712.5' y='153.1' font-size='9.5' fill='#e74c3c' text-anchor='middle'>0.889</text><rect x='733.5' y='132.4' width='30' height='219.6' fill='#3498db' rx='3'/><title>BiLSTM F1=0.9080</title><text x='748.5' y='126.4' font-size='9.5' fill='#3498db' text-anchor='middle'>0.908</text><text x='730.5' y='368' font-size='11.5' fill='#5b6b7a' text-anchor='end' transform='rotate(-38 730.5 368)'>BiLSTM</text><rect x='785.3' y='169.5' width='30' height='182.5' fill='#e74c3c' rx='3'/><title>GRU Accuracy=0.8813</title><text x='800.3' y='163.5' font-size='9.5' fill='#e74c3c' text-anchor='middle'>0.881</text><rect x='821.3' y='142.1' width='30' height='209.9' fill='#3498db' rx='3'/><title>GRU F1=0.9010</title><text x='836.3' y='136.1' font-size='9.5' fill='#3498db' text-anchor='middle'>0.901</text><text x='818.3' y='368' font-size='11.5' fill='#5b6b7a' text-anchor='end' transform='rotate(-38 818.3 368)'>GRU</text><rect x='873.1' y='104.2' width='30' height='247.8' fill='#e74c3c' rx='3'/><title>BERT Accuracy=0.9283</title><text x='888.1' y='98.2' font-size='9.5' fill='#e74c3c' text-anchor='middle'>0.928</text><rect x='909.1' y='88.5' width='30' height='263.5' fill='#3498db' rx='3'/><title>BERT F1=0.9396</title><text x='924.1' y='82.5' font-size='9.5' fill='#3498db' text-anchor='middle'>0.940</text><text x='906.1' y='368' font-size='11.5' fill='#5b6b7a' text-anchor='end' transform='rotate(-38 906.1 368)'>BERT</text><rect x='72' y='20' width='11' height='11' rx='2' fill='#e74c3c'/><text x='89' y='30' font-size='12' fill='#5b6b7a'>Accuracy</text><rect x='164' y='20' width='11' height='11' rx='2' fill='#3498db'/><text x='181' y='30' font-size='12' fill='#5b6b7a'>F1（正面类）</text><text x='950' y='30' font-size='11' fill='#9aa7b3' text-anchor='end'>共 10 个模型</text></svg></div>
     <div class="fb-cap"><b>十模型</b>Accuracy / F1 对比（纵轴自 0.75 起，放大差异）</div>
@@ -329,7 +433,7 @@ code { background:#eef1f5; padding:2px 6px; border-radius:4px; font-size:13px; }
 </section>
 
 
-<section>
+<section data-pane="exp" id="sec-figs">
   <h2>实验图表</h2>
   <p class="fb-hint">共 7 张图，一次一张翻页查看；名词解析与图表分析默认收起，点按钮展开。</p>
   <div class="fb" id="fb">
@@ -405,7 +509,7 @@ code { background:#eef1f5; padding:2px 6px; border-radius:4px; font-size:13px; }
           </div>
           <div class="fb-panels">
             <div class="fb-panel" data-pid="5-0"><ul><li><b>混淆矩阵：</b>2×2 表格：对角线为判对样本（TN/TP），非对角线为两类错误（FP 把负面判成正面，FN 反之）</li><li><b>FN（假阴性）：</b>真实正面被误判为负面，对应“漏报”</li><li><b>FP（假阳性）：</b>真实负面被误判为正面，对应“误报”</li></ul></div>
-            <div class="fb-panel" data-pid="5-1"><ul><li>测试集共 809 条（正 481 / 负 328），矩阵中数字绝对量可直接横向对比</li><li>BERT 错误最少且最均衡（FN 30 / FP 28），没有明显偏科</li><li>BiLSTM 的 FP=53 是全场最多——双向结构对结尾否定信息更敏感的同时也放大了正面词权重</li><li>LSTM 的 FN=58 最弱，单向结构读不到句尾转折（如开头夸、结尾“总之不会再住”）</li></ul></div>
+            <div class="fb-panel" data-pid="5-1"><ul><li>测试集共 809 条（正 481 / 负 328），矩阵中数字绝对量可直接横向对比</li><li>BERT 错误最少且最均衡（FN 30 / FP 28），没有明显偏科</li><li>BiLSTM 的 FP=53 是全场最多——双向结构对结尾否定信息更敏感的同时也放大了正面词权重</li><li>LSTM 的 FN=58 最多；它与 BiLSTM 的差距是否来自单向结构对句尾转折的捕捉能力，目前只有这一组观测，<b>尚未做对照实验验证</b>，不宜直接归因为"读不到句尾"</li></ul></div>
           </div>
         </div>
         <div class="fb-slide">
@@ -430,7 +534,28 @@ code { background:#eef1f5; padding:2px 6px; border-radius:4px; font-size:13px; }
   </div>
 </section>
 
-<section>
+<section data-pane="exp" id="sec-cross">
+  <h2>跨场景适用性（评估覆盖情况）</h2>
+  <p>首页的示例覆盖了影评、数码、外卖、客服、微博、新闻、客观陈述等场景，但<strong>能跑示例不等于在这些场景上有效</strong>。
+  下表如实区分「有标注语料、可以算指标」和「只有样例、尚未评估」两类情况——没有标注数据就算不出准确率，任何"看起来还行"的结论都不能代替评估。</p>
+  <table>
+    <tr><th>场景</th><th>语料与来源</th><th>样本量</th><th>人工标签</th><th>实测效果</th></tr>
+    <tr><td>酒店评论</td><td>ChnSentiCorp 测试集（训练同源）</td><td>809</td><td>有（语料原始标注）</td>
+      <td>TF-IDF(char)+SVM Acc 0.9209 / F1 0.9322；BERT Acc 0.9283 / F1 0.9396</td></tr>
+    <tr><td>影评</td><td>仅演示样例</td><td>2 条</td><td>无</td><td rowspan="6" style="color:#b9770e;vertical-align:middle">
+      未评估：缺带标注的评测集，无法计算准确率。<br>下一步：每个场景自建 100–200 条人工标注集，再复算 P/R/F1。</td></tr>
+    <tr><td>数码 / 售后</td><td>仅演示样例</td><td>1 条</td><td>无</td></tr>
+    <tr><td>外卖</td><td>仅演示样例</td><td>1 条</td><td>无</td></tr>
+    <tr><td>聊天 / 客服</td><td>仅演示样例</td><td>2 条</td><td>无</td></tr>
+    <tr><td>微博</td><td>仅演示样例</td><td>1 条</td><td>无</td></tr>
+    <tr><td>新闻 / 陈述</td><td>仅演示样例</td><td>2 条</td><td>无</td></tr>
+  </table>
+  <p class="note">为什么只有酒店评论有指标：本项目全部训练与评测都建立在 ChnSentiCorp 酒店评论上，
+  其余场景既没有训练样本也没有标注评测集。把它们标成"未评估"而不是给个好看的数字，是因为
+  <strong>域外语料的真实表现很可能显著低于 0.92</strong>——单看首页示例会觉得"都能判"，那只是挑出来的例子。</p>
+</section>
+
+<section data-pane="exp" id="sec-err">
   <h2>错误样例分析（真实误判）</h2>
   <p class="note">两个代表模型各抽 10 条误判，逐条配一句人工分析，说明<strong>这条为什么错</strong>。<strong>漏判</strong>是真实正面被判成负面，<strong>误报</strong>是真实负面被判成正面。其中 5 条经核查更像<strong>标注错误而非模型错误</strong>——公开语料本身带噪声，这一点在答辩时比掩盖更有说服力。点击文本可展开全文（误判原因常藏在被折叠的后半段），点击错因标签可只看同类；每张卡先列 2 条，其余点底部按钮展开。</p>
   <div class="errbar" id="errbar"></div>
@@ -438,19 +563,31 @@ code { background:#eef1f5; padding:2px 6px; border-radius:4px; font-size:13px; }
 </section>
 
 </main>
-<footer>软件工程课程设计 · 情感分析 · v1.2 · 数据与图表均为真实实验结果</footer>
+<footer>软件工程课程设计 · 情感分析工作台 · v1.3 · 指标与图表均为真实实验结果，耗时数据为本次运行实测</footer>
 
 <script>
-const VER = "v1.2";
+const VER = "v1.3";
 
 const SAMPLES = [
   {k: "影评", t: "电影前半段节奏拖沓，但结局的反转把情绪拉回来了，值得一看"},
   {k: "数码", t: "用了半年的笔记本突然开不了机，售后说主板烧了还要我自己出钱"},
   {k: "外卖", t: "骑手送到还是热的，包装也没洒，就是味道比店里差一点点"},
   {k: "客服", t: "客服全程敷衍，问题推来推去，最后让我自己看说明书"},
+  {k: "聊天", t: "算了 不想说了 反正每次都是我主动 你忙你的吧"},
   {k: "微博", t: "终于把拖了三个月的论文交了，整个人都轻了"},
   {k: "新闻", t: "受强降雨影响，多趟列车停运，旅客滞留车站"},
   {k: "中性边界", t: "今天下午三点在三楼会议室开会，请准时参加"},
+  {k: "长文（截断）", t: "这次出门玩了一周，酒店的位置确实方便，楼下就是地铁口，去哪都不用打车。" +
+    "前台办理入住的速度很快，行李也有人帮忙送到房间，还主动介绍了周边的早餐店。" +
+    "房间的面积比想象中大，窗户朝南，白天采光很好，床垫软硬适中，睡起来挺舒服。" +
+    "卫生间的干湿分离做得不错，热水来得快，水压也稳，洗漱用品是小瓶装而不是散装。" +
+    "早餐品种算丰富，中西都有，现煮的面条味道不错，只是咖啡偏淡，水果补货有点慢。" +
+    "楼下的健身房虽然不大，但器械基本齐全，晚上十点前都能用。" +
+    "唯一比较遗憾的是隔音，隔壁房间晚上看电视的声音能听清，走廊有人走过也听得见。" +
+    "另外空调出风口正对床头，晚上开久了会觉得有点干，建议自备一个加湿器。" +
+    "退房那天赶早班车，前台帮忙提前叫了车，还打包了两份早餐，这点做得很贴心。" +
+    "总体来说这次入住还是满意的，性价比在同价位里算高的，下次来这个城市还会考虑。" +
+    "如果要提改进建议，一是把隔音再做一层，二是空调位置调一下，三是早餐咖啡换个牌子。"},
   {k: "分歧示例", t: "跟图片一模一样，非常满意"}
 ];
 
@@ -476,15 +613,19 @@ function card(r, consensus) {
       <div class="lab" style="color:#95a5a6;font-size:14px;font-weight:400">推理失败</div>
       <div class="num"><span>${esc(r.error).slice(0, 36)}</span></div></div>`;
   }
-  const isPos = r.label === "正面";
-  const color = isPos ? "#2ecc71" : "#e74c3c";
+  const p = r.prob_pos, neg = 1 - p;
+  const color = p >= 0.5 ? "#1e8e5a" : "#c0392b";
   const split = consensus !== "分歧" && r.label !== consensus;
   return `<div class="m ${split ? "split" : ""}">
     <div class="name"><span>${MODEL_LABEL[r.model] || r.model}</span>
-      ${split ? '<span class="bsplit">少数派</span>' : ""}</div>
+      ${split ? '<span class="bsplit">少数派</span>' : `<span style="font-size:11px">${r.ms} ms</span>`}</div>
     <div class="lab" style="color:${color}">${r.label}</div>
-    <div class="track"><div class="fill" style="width:${(r.prob_pos * 100).toFixed(1)}%;background:${color}"></div></div>
-    <div class="num"><span>置信 ${(r.confidence * 100).toFixed(1)}%</span><span>${r.ms} ms</span></div>
+    <div class="pbar2" title="正面倾向 ${p.toFixed(3)}">
+      <span class="lp" style="width:${(neg * 100).toFixed(1)}%"></span>
+      <span class="rp" style="width:${(p * 100).toFixed(1)}%"></span>
+      <i class="mid"></i>
+    </div>
+    <div class="num"><span>正面 <b>${p.toFixed(2)}</b></span><span>负面 <b>${neg.toFixed(2)}</b></span></div>
   </div>`;
 }
 
@@ -551,26 +692,58 @@ async function run() {
     if (!r.ok) throw new Error("HTTP " + r.status);
     const d = await r.json();
     if (rp && rp.ok) renderPipe(await rp.json());
-    const ok = d.results.filter(x => !x.error);
-    const avgConf = ok.reduce((a, x) => a + x.confidence, 0) / (ok.length || 1);
-    const unanimous = d.n_pos === 0 || d.n_neg === 0;
-    const lowConf = unanimous && avgConf < 0.75;
 
+    const st = d.status || {code: "ok", label: "", detail: ""};
+    const ic = {empty: "⛔", too_short: "⚠️", uncertain: "🤔", ok: "✓"}[st.code] || "✓";
+    const banner = st.code === "ok" ? "" :
+      `<div class="state ${st.code === "empty" ? "bad" : "warn"}">
+         <span class="ic">${ic}</span>
+         <div><b>${st.label}</b>${st.detail}</div>
+       </div>`;
+
+    // 清洗后一个字都不剩，卡片区没有意义
+    if (st.code === "empty") {
+      out.innerHTML = banner + `<div class="note">这一段没有可分析的词，所以不显示模型分数——
+        对空输入做二分类，输出只是模型先验，不构成判断。</div>`;
+      loadSegments(txt);
+      return;
+    }
+
+    const unanimous = d.n_pos === 0 || d.n_neg === 0;
     const head = unanimous
-      ? `${d.n_models} / ${d.n_models} 个模型一致判为「${d.consensus}」`
-      : `${d.n_models} 个模型中 ${d.n_pos} 个判正面、${d.n_neg} 个判负面，存在分歧`;
-    const meta = `一致率 ${(d.agreement * 100).toFixed(0)}% · 平均置信 ${(avgConf * 100).toFixed(1)}% · 五模型总耗时 ${d.total_ms} ms`;
-    const warn = lowConf
-      ? `<div class="meta" style="color:#b9770e">判定一致但置信度普遍偏低，这段文本可能本身没有明显情感倾向，二分类是在强行给答案。</div>`
+      ? `${d.n_models} / ${d.n_models} 个模型判断一致：${d.consensus}`
+      : `${d.n_models} 个模型中 ${d.n_pos} 个判正面、${d.n_neg} 个判负面`;
+    const meta = `一致率 ${(d.agreement * 100).toFixed(0)}% · 平均正面倾向 ${d.mean_prob_pos.toFixed(3)}
+      （五个模型 P(正面) 的算术平均，<b>未做概率校准</b>，只看相对高低，不代表可信度）· 总耗时 ${d.total_ms} ms`;
+
+    const trunc = d.stat.truncated
+      ? `<div class="trunc"><b>已分析前 ${d.stat.max_len} 个词，原文共 ${d.stat.n_token} 个词</b>——
+         后面 ${d.stat.n_cut} 个词没有参与判断。深度模型的最大输入长度就是 ${d.stat.max_len} 词；
+         TF-IDF(char)+SVM 按字符 n-gram 处理，不受这个限制。如果关键信息落在被截断的部分，上面的结果会偏。</div>`
       : "";
 
-    out.innerHTML = `
-      <div class="agree ${lowConf ? "warn" : ""}">
-        <div class="big">${head}</div>
-        <div class="meta">${meta}</div>
-        ${warn}
-      </div>
-      <div class="cmp">${d.results.map(r => card(r, d.consensus)).join("")}</div>`;
+    out.innerHTML = banner +
+      `<div class="agree ${st.code === "uncertain" ? "warn" : ""}">
+         <div class="big">${head}</div>
+         <div class="meta">${meta}</div>
+       </div>` + trunc +
+      `<div class="fold">
+         <button class="foldhead" aria-expanded="false">
+           <span>五模型对比明细</span>
+           <span class="fh-s">${d.n_pos} 判正面 · ${d.n_neg} 判负面</span>
+           <span class="cr">&#9662;</span>
+         </button>
+         <div class="foldbody" hidden>
+           <div class="cmp">${d.results.map(x => card(x, d.consensus)).join("")}</div>
+           <div class="legend">
+             <span><s style="background:#7fd3a4"></s>正面倾向</span>
+             <span><s style="background:#f0a8a2"></s>负面倾向</span>
+             <span>中间竖线为 0.5（两侧等距＝没有倾向）</span>
+           </div>
+         </div>
+       </div>`;
+
+    loadSegments(txt);
   } catch (e) {
     document.getElementById("static-note").style.display = "block";
     out.innerHTML = "";
@@ -578,6 +751,159 @@ async function run() {
     btn.disabled = false; btn.textContent = "全部模型预测";
   }
 }
+
+// ---------------- 逐句 / 分段分析 ----------------
+let segMode = "sentence", segText = "";
+
+const SEG_STATUS = {empty: "无有效文本", too_short: "有效词不足", uncertain: "无明确倾向", ok: ""};
+
+async function loadSegments(text) {
+  segText = text;
+  const box = document.getElementById("segout");
+  if (!box) return;
+  box.innerHTML = `<p class="note">正在切分并逐段推理…</p>`;
+  try {
+    const r = await fetch("/api/segment", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({text, mode: segMode})
+    });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    renderSegments(await r.json());
+  } catch (e) {
+    box.innerHTML = `<p class="note">分段分析不可用：需要本地服务运行中。</p>`;
+  }
+}
+
+function curveSvg(segs) {
+  const W = 960, H = 190, L = 46, R = 18, T = 20, B = 30;
+  const n = segs.length, iw = W - L - R, ih = H - T - B;
+  const X = i => n === 1 ? L + iw / 2 : L + i * iw / (n - 1);
+  const Y = p => T + (1 - p) * ih;
+  const pts = segs.map((s, i) => [X(i), Y(s.prob_pos)]);
+  const line = pts.map((q, i) => (i ? "L" : "M") + q[0].toFixed(1) + " " + q[1].toFixed(1)).join(" ");
+
+  const grid = [0, 0.25, 0.5, 0.75, 1].map(v => {
+    const y = Y(v), mid = v === 0.5;
+    return `<line x1="${L}" y1="${y.toFixed(1)}" x2="${W - R}" y2="${y.toFixed(1)}"
+      stroke="${mid ? "#c7d0da" : "#eef1f5"}"${mid ? ' stroke-dasharray="4 4"' : ""}/>
+      <text x="${L - 8}" y="${(y + 3.5).toFixed(1)}" font-size="10" fill="#9aa7b3" text-anchor="end">${v.toFixed(2)}</text>`;
+  }).join("");
+
+  const dots = segs.map((s, i) => {
+    const c = s.prob_pos >= 0.5 ? "#1e8e5a" : "#c0392b";
+    return `<circle cx="${pts[i][0].toFixed(1)}" cy="${pts[i][1].toFixed(1)}" r="4.2"
+      fill="#fff" stroke="${c}" stroke-width="2"><title>第 ${i + 1} 段 · 正面倾向 ${s.prob_pos.toFixed(3)}</title></circle>`;
+  }).join("");
+
+  const step = Math.ceil(n / 14);
+  const xlab = segs.map((s, i) => (i % step === 0 || i === n - 1)
+    ? `<text x="${pts[i][0].toFixed(1)}" y="${H - 10}" font-size="10" fill="#9aa7b3"
+        text-anchor="middle">${i + 1}</text>` : "").join("");
+
+  const body = n === 1
+    ? ""
+    : `<path d="${line} L ${pts[n - 1][0].toFixed(1)} ${T + ih} L ${pts[0][0].toFixed(1)} ${T + ih} Z"
+         fill="rgba(52,152,219,.08)"/>
+       <path d="${line}" fill="none" stroke="#3498db" stroke-width="2" stroke-linejoin="round"/>`;
+
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="情感变化曲线">
+    ${grid}${body}${dots}${xlab}
+    <text x="${W - R}" y="${T - 5}" font-size="10" fill="#9aa7b3" text-anchor="end">纵轴：正面倾向（0.5 为无倾向）</text>
+  </svg>`;
+}
+
+function renderSegments(d) {
+  const box = document.getElementById("segout"), stat = document.getElementById("segstat");
+  const unit = d.mode === "paragraph" ? "段" : "句";
+  if (!d.n) { box.innerHTML = `<p class="note">没有切出任何${unit}。</p>`; if (stat) stat.textContent = ""; return; }
+  if (stat) stat.textContent = `${d.n} ${unit} · 逐段五模型推理 ${d.elapsed_ms} ms`;
+
+  const segs = d.segments;
+  const best = segs.reduce((a, b) => b.prob_pos > a.prob_pos ? b : a);
+  const worst = segs.reduce((a, b) => b.prob_pos < a.prob_pos ? b : a);
+  const spread = best.prob_pos - worst.prob_pos;
+
+  const keys = (segs.length >= 2 && spread > 0.15) ? `<div class="keyrow">
+      <div class="keycard"><div class="kh">最偏向正面 · 第 ${best.i + 1} ${unit} · 倾向 ${best.prob_pos.toFixed(2)}</div>
+        <div class="kt">${esc(best.text)}</div></div>
+      <div class="keycard neg"><div class="kh">最偏向负面 · 第 ${worst.i + 1} ${unit} · 倾向 ${worst.prob_pos.toFixed(2)}</div>
+        <div class="kt">${esc(worst.text)}</div></div>
+    </div>` : "";
+
+  const rows = segs.map(s => {
+    const p = s.prob_pos, neg = 1 - p;
+    const color = p >= 0.5 ? "#1e8e5a" : "#c0392b";
+    const tag = SEG_STATUS[s.status] || "";
+    // 票数与均值指向不同侧 → 临界样本，单独标出免得读者以为算错了
+    const edge = s.consensus === "分歧" || (p >= 0.5) !== (s.consensus === "正面");
+    return `<div class="segrow">
+      <span class="no">${s.i + 1}</span>
+      <div class="body">
+        <div class="tx">${esc(s.text)}</div>
+        <div class="pbar2" title="正面倾向 ${p.toFixed(3)}">
+          <span class="lp" style="width:${(neg * 100).toFixed(1)}%"></span>
+          <span class="rp" style="width:${(p * 100).toFixed(1)}%"></span><i class="mid"></i>
+        </div>
+        <div class="meta2">
+          <span>${s.consensus} · ${s.agree}/5 一致${tag ? " · " + tag : ""}
+            ${edge ? `<span class="tag p" title="五模型票数与平均倾向不在一侧，属于临界样本">临界</span>` : ""}</span>
+          <span style="color:${color}">正面倾向 ${p.toFixed(2)}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+
+  const hint = d.mode === "paragraph" && segs.length === 1
+    ? `<p class="note">这段文本没有换行，按段切只得到 1 段。可以切换到「按句」看句内起伏。</p>` : "";
+
+  box.innerHTML = `<div class="segchart">${curveSvg(segs)}</div>` + hint + keys +
+    `<div class="segl">${rows}</div>` +
+    (d.dropped ? `<p class="note">超出上限的 ${d.dropped} ${unit}未参与分析。</p>` : "");
+}
+
+(function bindSegMode() {
+  const bar = document.querySelector(".segbar");
+  if (!bar) return;
+  bar.addEventListener("click", ev => {
+    const b = ev.target.closest("[data-mode]");
+    if (!b) return;
+    segMode = b.dataset.mode;
+    bar.querySelectorAll("[data-mode]").forEach(x => x.classList.toggle("on", x === b));
+    if (segText) loadSegments(segText);
+  });
+})();
+
+// ---------------- 工作台导航 ----------------
+(function bindTabs() {
+  const tabs = document.getElementById("tabs");
+  if (!tabs) return;
+  const panes = [...document.querySelectorAll("section[data-pane]")];
+  const valid = ["text", "batch", "exp"];
+  function show(p) {
+    panes.forEach(s => { s.hidden = s.dataset.pane !== p; });
+    tabs.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.pane === p));
+    if (location.hash.slice(1) !== p) history.replaceState(null, "", "#" + p);
+    if (p === "exp" && window.__fbFit) requestAnimationFrame(window.__fbFit);
+  }
+  tabs.addEventListener("click", ev => {
+    const b = ev.target.closest(".tab");
+    if (!b) return;
+    show(b.dataset.pane);
+    window.scrollTo({top: 0, behavior: "smooth"});
+  });
+  const init = location.hash.slice(1);
+  show(valid.includes(init) ? init : "text");
+})();
+
+// 折叠块通用交互（结果区的五模型明细、预处理链共用）
+document.addEventListener("click", ev => {
+  const h = ev.target.closest(".foldhead");
+  if (!h) return;
+  const body = h.parentElement.querySelector(".foldbody");
+  const open = h.getAttribute("aria-expanded") === "true";
+  h.setAttribute("aria-expanded", open ? "false" : "true");
+  if (body) body.hidden = open;
+});
 
 const ERR_NAME = {"TF-IDF(char)_SVM": "TF-IDF(char)+SVM（最佳传统模型）",
                   "BiLSTM": "BiLSTM（深度模型代表）"};
@@ -689,7 +1015,7 @@ function renderErrs() {
   renderErrs();
 })();
 
-// ---------------- 批量评论分析 ----------------
+// ---------------- 批量文本分析 ----------------
 const $b = id => document.getElementById(id);
 const MODEL_SHORT = { bilstm: "BiLSTM", textcnn: "TextCNN", lstm: "LSTM", gru: "GRU", char_svm: "SVM" };
 const BATCH_ROWS = 300;
@@ -754,13 +1080,36 @@ $b("bdemo").onclick = async () => {
   } catch (e) {
     $b("bres").innerHTML = `<p class="note">载入失败：确认服务在运行。</p>`;
   } finally {
-    btn.disabled = false; btn.textContent = "载入测试集样本 50 条";
+    btn.disabled = false; btn.textContent = "载入带标签测试集 50 条";
   }
+};
+
+// 多领域示例：无标签，只用于看各场景下模型的判定倾向
+const BMIX = [
+  ["影评", "电影前半段节奏拖沓，但结局的反转把情绪拉回来了，值得一看"],
+  ["影评", "全程靠配乐硬撑，剧情漏洞太多，看完只想赶紧走"],
+  ["数码", "用了半年的笔记本突然开不了机，售后说主板烧了还要我自己出钱"],
+  ["外卖", "骑手送到还是热的，包装也没洒，就是味道比店里差一点点"],
+  ["客服", "客服全程敷衍，问题推来推去，最后让我自己看说明书"],
+  ["聊天", "算了 不想说了 反正每次都是我主动 你忙你的吧"],
+  ["聊天", "到啦到啦 刚下地铁 十分钟就到 等我一下"],
+  ["微博", "终于把拖了三个月的论文交了，整个人都轻了"],
+  ["新闻", "受强降雨影响，多趟列车停运，旅客滞留车站"],
+  ["新闻", "本次展会将持续三天，市民可凭身份证免费入场"],
+  ["客观陈述", "今天下午三点在三楼会议室开会，请准时参加"],
+  ["转折句", "东西是好东西，就是价格实在劝退，纠结了半个月还是没下单"]
+];
+$b("bmix").onclick = () => {
+  $b("btxt").value = BMIX.map(x => x[1]).join("\n");
+  bDemoRaw = null; bDemoLabels = null; bResult = null;
+  bUpdateCount();
+  $b("bres").innerHTML = `<p class="note">已载入 ${BMIX.length} 条多领域示例（${[...new Set(BMIX.map(x => x[0]))].join(" / ")}）。
+    这批<strong>没有人工标签</strong>，所以只出判定和构成，不计算准确率——要验证效果得用带标签的测试集。</p>`;
 };
 $b("brun").onclick = async () => {
   const texts = bLines();
   if (!texts.length) {
-    $b("bres").innerHTML = `<p class="note">先粘贴几条评论，或点「载入测试集样本 50 条」。</p>`;
+    $b("bres").innerHTML = `<p class="note">先粘贴几条文本，或点「载入多领域示例」「载入带标签测试集」。</p>`;
     return;
   }
   const body = { texts };
@@ -800,13 +1149,13 @@ function renderBatch() {
       <span><s style="background:#2ecc71"></s>正面 ${s.pos} 条（${pPos.toFixed(1)}%）</span>
       <span><s style="background:#e74c3c"></s>负面 ${s.neg} 条（${pNeg.toFixed(1)}%）</span>
       <span>五模型完全一致 ${pct(s.unanimous_rate)}</span>
-      <span>平均置信 ${s.mean_conf.toFixed(3)}</span>
+      <span>平均正面倾向 ${s.mean_prob_pos.toFixed(3)}（未校准，只看相对高低）</span>
     </div>`;
 
   const strip = d.models.map(m => {
     const v = d.per_model[m];
     return `<span class="m"><b>${MODEL_SHORT[m]}</b> 正面 ${pct(v.pos_rate)}`
-      + (v.accuracy != null ? ` · 准确 ${pct(v.accuracy)}` : ` · 置信 ${v.mean_conf.toFixed(2)}`)
+      + (v.accuracy != null ? ` · 准确 ${pct(v.accuracy)}` : ` · 倾向 ${v.mean_prob_pos.toFixed(2)}`)
       + `</span>`;
   }).join("");
 
@@ -953,6 +1302,7 @@ function fbBindToggles(root, after) {
   });
 
   go(0);
+  window.__fbFit = fit;          // 切到「实验与评估」时重新量高度（隐藏时高度为 0）
   window.addEventListener("load", fit);
   window.addEventListener("resize", fit);
   box.querySelectorAll(".fb-fig img").forEach(im => {
