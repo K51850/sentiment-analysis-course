@@ -6,3 +6,9 @@ __pycache__/
 .ipynb_checkpoints/
 results/demo_server.log
 .venv/
+
+# 三分类产物：权重与日志不入库，用 scripts/ 下的训练脚本重建
+results/three/checkpoints/
+results/three/shots/
+results/three/*.log
+results/general_models/tfidf_mlp.joblib

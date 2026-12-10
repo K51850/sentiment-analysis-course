@@ -1,0 +1,342 @@
+[
+  {
+    "model": "TextCNN",
+    "family": "深度学习",
+    "task": "三分类",
+    "params": {
+      "vocab_size": 25908,
+      "emb_dim": 128,
+      "hidden": 128,
+      "dropout": 0.5,
+      "batch_size": 32,
+      "lr": 0.001,
+      "epochs_run": 3,
+      "max_len": 128,
+      "num_params_M": 3.47,
+      "best_epoch": 1
+    },
+    "train_time_s": 96.0,
+    "valid_metrics": {
+      "accuracy": 0.853,
+      "precision_macro": 0.8563,
+      "recall_macro": 0.8534,
+      "f1_macro": 0.853,
+      "f1_weighted": 0.8529,
+      "per_class": {
+        "负面": {
+          "precision": 0.9156,
+          "recall": 0.8511,
+          "f1": 0.8822
+        },
+        "正面": {
+          "precision": 0.8499,
+          "recall": 0.7962,
+          "f1": 0.8222
+        },
+        "中性": {
+          "precision": 0.8032,
+          "recall": 0.9128,
+          "f1": 0.8545
+        }
+      },
+      "auc_ovr": 0.946
+    },
+    "metrics": {
+      "accuracy": 0.8495,
+      "precision_macro": 0.8524,
+      "recall_macro": 0.8495,
+      "f1_macro": 0.8493,
+      "f1_weighted": 0.8493,
+      "per_class": {
+        "负面": {
+          "precision": 0.9137,
+          "recall": 0.8504,
+          "f1": 0.8809
+        },
+        "正面": {
+          "precision": 0.8373,
+          "recall": 0.7883,
+          "f1": 0.812
+        },
+        "中性": {
+          "precision": 0.8063,
+          "recall": 0.9099,
+          "f1": 0.855
+        }
+      },
+      "auc_ovr": 0.946
+    },
+    "confusion": [
+      [
+        847,
+        93,
+        56
+      ],
+      [
+        50,
+        782,
+        160
+      ],
+      [
+        30,
+        59,
+        899
+      ]
+    ]
+  },
+  {
+    "model": "LSTM",
+    "family": "深度学习",
+    "task": "三分类",
+    "params": {
+      "vocab_size": 25908,
+      "emb_dim": 128,
+      "hidden": 128,
+      "dropout": 0.5,
+      "batch_size": 32,
+      "lr": 0.001,
+      "epochs_run": 3,
+      "max_len": 128,
+      "num_params_M": 3.45,
+      "best_epoch": 1
+    },
+    "train_time_s": 330.3,
+    "valid_metrics": {
+      "accuracy": 0.8509,
+      "precision_macro": 0.8594,
+      "recall_macro": 0.8516,
+      "f1_macro": 0.8503,
+      "f1_weighted": 0.8503,
+      "per_class": {
+        "负面": {
+          "precision": 0.9158,
+          "recall": 0.8531,
+          "f1": 0.8833
+        },
+        "正面": {
+          "precision": 0.8874,
+          "recall": 0.752,
+          "f1": 0.8141
+        },
+        "中性": {
+          "precision": 0.7749,
+          "recall": 0.9497,
+          "f1": 0.8535
+        }
+      },
+      "auc_ovr": 0.9402
+    },
+    "metrics": {
+      "accuracy": 0.8471,
+      "precision_macro": 0.8535,
+      "recall_macro": 0.8472,
+      "f1_macro": 0.8461,
+      "f1_weighted": 0.8461,
+      "per_class": {
+        "负面": {
+          "precision": 0.9166,
+          "recall": 0.8494,
+          "f1": 0.8817
+        },
+        "正面": {
+          "precision": 0.8595,
+          "recall": 0.746,
+          "f1": 0.7987
+        },
+        "中性": {
+          "precision": 0.7844,
+          "recall": 0.9464,
+          "f1": 0.8578
+        }
+      },
+      "auc_ovr": 0.9419
+    },
+    "confusion": [
+      [
+        846,
+        85,
+        65
+      ],
+      [
+        60,
+        740,
+        192
+      ],
+      [
+        17,
+        36,
+        935
+      ]
+    ]
+  },
+  {
+    "model": "BiLSTM",
+    "family": "深度学习",
+    "task": "三分类",
+    "params": {
+      "vocab_size": 25908,
+      "emb_dim": 128,
+      "hidden": 128,
+      "dropout": 0.5,
+      "batch_size": 32,
+      "lr": 0.001,
+      "epochs_run": 3,
+      "max_len": 128,
+      "num_params_M": 3.58,
+      "best_epoch": 1
+    },
+    "train_time_s": 421.1,
+    "valid_metrics": {
+      "accuracy": 0.8536,
+      "precision_macro": 0.8634,
+      "recall_macro": 0.8543,
+      "f1_macro": 0.8531,
+      "f1_weighted": 0.8531,
+      "per_class": {
+        "负面": {
+          "precision": 0.9121,
+          "recall": 0.8773,
+          "f1": 0.8944
+        },
+        "正面": {
+          "precision": 0.9093,
+          "recall": 0.745,
+          "f1": 0.819
+        },
+        "中性": {
+          "precision": 0.7687,
+          "recall": 0.9405,
+          "f1": 0.8459
+        }
+      },
+      "auc_ovr": 0.9481
+    },
+    "metrics": {
+      "accuracy": 0.8525,
+      "precision_macro": 0.8603,
+      "recall_macro": 0.8526,
+      "f1_macro": 0.8515,
+      "f1_weighted": 0.8516,
+      "per_class": {
+        "负面": {
+          "precision": 0.913,
+          "recall": 0.8645,
+          "f1": 0.8881
+        },
+        "正面": {
+          "precision": 0.8873,
+          "recall": 0.746,
+          "f1": 0.8105
+        },
+        "中性": {
+          "precision": 0.7807,
+          "recall": 0.9474,
+          "f1": 0.856
+        }
+      },
+      "auc_ovr": 0.9481
+    },
+    "confusion": [
+      [
+        861,
+        56,
+        79
+      ],
+      [
+        68,
+        740,
+        184
+      ],
+      [
+        14,
+        38,
+        936
+      ]
+    ]
+  },
+  {
+    "model": "GRU",
+    "family": "深度学习",
+    "task": "三分类",
+    "params": {
+      "vocab_size": 25908,
+      "emb_dim": 128,
+      "hidden": 128,
+      "dropout": 0.5,
+      "batch_size": 32,
+      "lr": 0.001,
+      "epochs_run": 4,
+      "max_len": 128,
+      "num_params_M": 3.42,
+      "best_epoch": 2
+    },
+    "train_time_s": 325.1,
+    "valid_metrics": {
+      "accuracy": 0.8516,
+      "precision_macro": 0.8591,
+      "recall_macro": 0.8522,
+      "f1_macro": 0.851,
+      "f1_weighted": 0.851,
+      "per_class": {
+        "负面": {
+          "precision": 0.9153,
+          "recall": 0.8692,
+          "f1": 0.8916
+        },
+        "正面": {
+          "precision": 0.8861,
+          "recall": 0.75,
+          "f1": 0.8124
+        },
+        "中性": {
+          "precision": 0.7759,
+          "recall": 0.9374,
+          "f1": 0.849
+        }
+      },
+      "auc_ovr": 0.9394
+    },
+    "metrics": {
+      "accuracy": 0.8417,
+      "precision_macro": 0.8467,
+      "recall_macro": 0.8418,
+      "f1_macro": 0.8413,
+      "f1_weighted": 0.8413,
+      "per_class": {
+        "负面": {
+          "precision": 0.9057,
+          "recall": 0.8584,
+          "f1": 0.8814
+        },
+        "正面": {
+          "precision": 0.8549,
+          "recall": 0.754,
+          "f1": 0.8013
+        },
+        "中性": {
+          "precision": 0.7796,
+          "recall": 0.913,
+          "f1": 0.841
+        }
+      },
+      "auc_ovr": 0.9395
+    },
+    "confusion": [
+      [
+        855,
+        63,
+        78
+      ],
+      [
+        67,
+        748,
+        177
+      ],
+      [
+        22,
+        64,
+        902
+      ]
+    ]
+  }
+]
