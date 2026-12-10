@@ -1,7 +1,9 @@
 # -*- coding: utf-8 -*-
-"""生成本地演示网页 web/index.html（自包含：数据与图片全部内嵌）。
+"""生成本地演示网页（自包含：数据与图片全部内嵌）。
 
 用法: python scripts/build_web.py
+注意: 本脚本只覆盖到 v1.1 的单模型界面，web/index.html 已手工演进到 v1.3，
+      因此输出改到 web/index.generated.html，避免重跑时覆盖线上使用的页面。
 """
 import base64
 import json
@@ -9,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FIGS = ROOT / "results" / "figures"
-OUT = ROOT / "web" / "index.html"
+OUT = ROOT / "web" / "index.generated.html"
 
 PAGE_VERSION = "v1.1"
 
