@@ -321,7 +321,7 @@ code { background:#eef1f5; padding:2px 6px; border-radius:4px; font-size:13px; }
 </head>
 <body>
 <header>
-  <h1>中文情感分析工作台 · 三分类 <span class="badge">v2.0</span></h1>
+  <h1>中文情感分析工作台 · 三分类 <span class="badge">v2.1</span></h1>
   <p>通用中文文本三分类 · 训练语料 评论 + 社交媒体 3 万条 · 10 个模型全部提供在线推理</p>
 </header>
 <main>
@@ -447,14 +447,14 @@ code { background:#eef1f5; padding:2px 6px; border-radius:4px; font-size:13px; }
       <button class="fb-nav prev" aria-label="上一张">&#8249;</button>
       <div class="fb-vp"><div class="fb-track">
         <div class="fb-slide">
-          <div class="fb-fig"><img src="/figures3/fig5_dataset.png" alt="实验图表" loading="lazy" alt="图1 数据分布概览（清洗前后样本量、标签分布、文本长度）"></div>
+          <div class="fb-fig"><img src="/figures3/fig5_dataset.png" alt="图1 三类样本分布（训练 / 验证 / 测试）" loading="lazy"></div>
           <div class="fb-cap"><b>图1</b> 三类样本分布（训练 / 验证 / 测试）</div>
           <div class="fb-togs">
             <button class="fb-tog" aria-expanded="false" data-pan="0-0"><span class="ic">📖</span>名词解析<span class="n">3</span><span class="cr">&#9662;</span></button>
             <button class="fb-tog" aria-expanded="false" data-pan="0-1"><span class="ic">🔍</span>图表分析<span class="n">3</span><span class="cr">&#9662;</span></button>
           </div>
           <div class="fb-panels">
-            <div class="fb-panel" data-pid="0-0"><ul><li><b>数据清洗：</b>剔除短文本与重复评论，防止同一条评论既出现在训练集又出现在测试集，导致指标虚高</li><li><b>类别均衡：</b>正负样本数量接近（比例约 1.12:1），训练无需重采样或类别加权</li><li><b>P90 长度：</b>90% 的评论长度不超过该值，用于选择最大序列长度（截断阈值）</li></ul></div>
+            <div class="fb-panel" data-pid="0-0"><ul><li><b>数据清洗：</b>剔除短文本与重复评论，防止同一条评论既出现在训练集又出现在测试集，导致指标虚高</li><li><b>类别均衡：</b>负面 / 正面 / 中性三类各 10,000 条，完全均衡，训练无需重采样或类别加权</li><li><b>平均长度：</b>分词后平均 17 词（中位数 12），MAX_LEN=128 几乎不会截断；中性样本平均 27 字，短于正负样本（57~64 字）</li></ul></div>
             <div class="fb-panel" data-pid="0-1"><ul><li>30,000 条清洗后剩 29,625 条：剔除的是 URL、@提及、表情被去掉后不足 4 字的样本，共 375 条</li><li>三类各 10,000 条完全均衡，Accuracy 与 Macro-F1 可以直接比较，不必担心多数类偏置</li><li><b>中性类 100% 来自微博的 none 标注</b>，评论域只有正负两类——模型学到的"中性"可能混入微博口语特征，这是本项目最主要的数据偏差</li><li>分词后平均 17 词（中位数 12），远短于酒店评论的 106 字，MAX_LEN=128 几乎不会触发截断</li></ul></div>
           </div>
         </div>
@@ -467,7 +467,7 @@ code { background:#eef1f5; padding:2px 6px; border-radius:4px; font-size:13px; }
           </div>
           <div class="fb-panels">
             <div class="fb-panel" data-pid="1-0"><ul><li><b>分词（jieba）：</b>把连续中文切成词语，是词级特征的基础；字符级 TF-IDF 则跳过分词直接取字符 n-gram</li><li><b>停用词：</b>出现极频繁但不含情感信息的词（如“的、了”），过滤后可降噪，但需保留否定词“不/没”以免翻转语义</li><li><b>词表编码：</b>按词频建立 词→整数编号 的映射，深度模型的输入入口</li><li><b>微调（Fine-tuning）：</b>在预训练权重基础上用小学习率继续训练，而非从零开始</li></ul></div>
-            <div class="fb-panel" data-pid="1-1"><ul><li>流程为双通道设计：传统机器学习走 TF-IDF 稀疏特征路线，深度学习走词表编码+Embedding 路线，最后进入同一评估管线</li><li>统一的数据划分（train 8,233 / valid 839 / test 809）与固定随机种子保证 10 组模型结果严格可比</li><li>验证集仅用于调参/早停选点，测试集只在最终评估时使用一次，避免测试集泄露</li></ul></div>
+            <div class="fb-panel" data-pid="1-1"><ul><li>流程为双通道设计：传统机器学习走 TF-IDF 稀疏特征路线，深度学习走词表编码+Embedding 路线，最后进入同一评估管线</li><li>统一的数据划分（train 23,684 / valid 2,965 / test 2,976）与固定随机种子保证 10 组模型结果严格可比</li><li>验证集仅用于调参/早停选点，测试集只在最终评估时使用一次，避免测试集泄露</li></ul></div>
           </div>
         </div>
         <div class="fb-slide">
@@ -479,35 +479,35 @@ code { background:#eef1f5; padding:2px 6px; border-radius:4px; font-size:13px; }
           </div>
           <div class="fb-panels">
             <div class="fb-panel" data-pid="2-0"><ul><li><b>TextCNN 多尺寸卷积核：</b>并排使用宽 2/3/4 的卷积核捕捉相邻 2~4 个词的局部搭配（如“不太 好”），再最大池化</li><li><b>LSTM 门控机制：</b>遗忘门/输入门/输出门控制信息流动，缓解普通 RNN 的梯度消失，能记住较长距离的情感词</li><li><b>双向（BiLSTM）：</b>正反两个方向各扫一遍文本再拼接，评论结尾的“但很糟糕”能影响开头的表示</li><li><b>GRU：</b>把 LSTM 三门简化为更新门/重置门，参数少约 25%，小数据上更不易过拟合</li><li><b>BERT 自注意力：</b>每个词同时关注全句所有词，且权重来自 12 层预训练 Transformer，自带语言先验知识</li></ul></div>
-            <div class="fb-panel" data-pid="2-1"><ul><li>五类模型按“局部特征 → 序列建模 → 预训练语言模型”的复杂度递进，正好对应实验精度从 0.90 → 0.93 的梯度</li><li>从零训练的 RNN 系列参数量不小（Embedding 占大头）但只有 8k 训练样本，结构优势发挥不出来</li><li>BERT 的优势不在结构更新，而在其预训练阶段已见过大规模中文语料——这是小样本场景的核心竞争点</li></ul></div>
+            <div class="fb-panel" data-pid="2-1"><ul><li>四类深度模型（TextCNN / LSTM / BiLSTM / GRU）按“局部特征 → 序列建模”的复杂度递进，验证集 Macro-F1 落在 0.84~0.85，均低于字符级线性模型（0.9032）</li><li>从零训练的 RNN 系列参数量不小（Embedding 占大头）但只有 2.4 万训练样本，128 维 embedding 随机初始化，结构优势发挥不出来</li><li>BERT 未参与三分类实验（CPU 单次微调约 18 小时、391 MB 权重无法进实时服务），其预训练优势在二分类阶段已验证（Acc 0.9283）</li></ul></div>
           </div>
         </div>
         <div class="fb-slide">
-          <div class="fb-fig"><img src="/figures3/fig1_model_compare.png" alt="实验图表" loading="lazy" alt="图4 各模型 Accuracy / F1 对比"></div>
+          <div class="fb-fig"><img src="/figures3/fig1_model_compare.png" alt="图4 十模型 Accuracy / Macro-F1 对比" loading="lazy"></div>
           <div class="fb-cap"><b>图4</b> 十模型 Accuracy / Macro-F1 对比</div>
           <div class="fb-togs">
             <button class="fb-tog" aria-expanded="false" data-pan="3-0"><span class="ic">📖</span>名词解析<span class="n">3</span><span class="cr">&#9662;</span></button>
             <button class="fb-tog" aria-expanded="false" data-pan="3-1"><span class="ic">🔍</span>图表分析<span class="n">4</span><span class="cr">&#9662;</span></button>
           </div>
           <div class="fb-panels">
-            <div class="fb-panel" data-pid="3-0"><ul><li><b>Accuracy：</b>预测正确样本占总样本比例；类别均衡时最直观</li><li><b>F1：</b>查准率 P 与查全率 R 的调和平均，对二者不平衡敏感，这里指“正面”类的 F1</li><li><b>宏平均 Macro-F1：</b>正负两类各算 F1 再取平均，弱势类话语权更大，更能暴露偏科</li></ul></div>
+            <div class="fb-panel" data-pid="3-0"><ul><li><b>Accuracy：</b>预测正确样本占总样本比例；类别均衡时最直观</li><li><b>F1：</b>查准率 P 与查全率 R 的调和平均，对二者不平衡敏感；表格里负面 / 正面 / 中性各有一列</li><li><b>宏平均 Macro-F1：</b>负面、正面、中性三类各算 F1 再取平均，三类话语权相同，更能暴露偏科</li></ul></div>
             <div class="fb-panel" data-pid="3-1"><ul><li>字符级 TF-IDF+SVM（0.9032）居首，字符级 LogReg 紧随（0.9029），两者训练都在 5 秒内</li><li>词级同款模型只有 0.8905——中文分词一旦切错（如"不好"切成"不/好"或整体保留），词级特征就丢信息，字符级不受影响</li><li>深度模型里 BiLSTM 最好（0.8525），但仍比字符级低 5 个点；TextCNN 0.8495、LSTM 0.8471、GRU 0.8417</li><li>深度模型的短板集中在<b>正面类</b>（F1 仅 0.80~0.81），负面和中性都在 0.85 以上——网络口语里正面表达远比负面多样，随机初始化的 embedding 学不过来</li></ul></div>
           </div>
         </div>
         <div class="fb-slide">
-          <div class="fb-fig"><img src="/figures3/fig3_per_class.png" alt="实验图表" loading="lazy" alt="图5 Precision / Recall / Macro-F1 / AUC 细项对比"></div>
+          <div class="fb-fig"><img src="/figures3/fig3_per_class.png" alt="图5 最优模型的三类 Precision / Recall / F1" loading="lazy"></div>
           <div class="fb-cap"><b>图5</b> 最优模型的三类 Precision / Recall / F1</div>
           <div class="fb-togs">
             <button class="fb-tog" aria-expanded="false" data-pan="4-0"><span class="ic">📖</span>名词解析<span class="n">3</span><span class="cr">&#9662;</span></button>
             <button class="fb-tog" aria-expanded="false" data-pan="4-1"><span class="ic">🔍</span>图表分析<span class="n">4</span><span class="cr">&#9662;</span></button>
           </div>
           <div class="fb-panels">
-            <div class="fb-panel" data-pid="4-0"><ul><li><b>Precision 查准率：</b>判为正面的样本里真为正面的比例；低说明“误报”多</li><li><b>Recall 查全率：</b>真为正面的样本里被找出来的比例；低说明“漏报”多</li><li><b>AUC：</b>ROC 曲线下面积，衡量模型对正负样本的排序能力，与阈值选取无关</li></ul></div>
+            <div class="fb-panel" data-pid="4-0"><ul><li><b>Precision 查准率：</b>判为某一类的样本里真为该类的比例；低说明“误报”多</li><li><b>Recall 查全率：</b>真为某一类的样本里被找出来的比例；低说明“漏报”多</li><li><b>AUC：</b>多类 one-vs-rest 的宏平均 AUC，衡量模型把真实类排在前面的能力，与阈值无关</li></ul></div>
             <div class="fb-panel" data-pid="4-1"><ul><li>最优模型三类 F1 都很均衡：负面 0.8966 / 正面 0.9039 / 中性 0.9089，没有明显偏科</li><li>深度模型则明显偏科：负面 F1 0.88、中性 0.86，正面只有 0.80，与上一张图的结论一致</li><li>中性类反而是三类里最好判的（F1 0.909）——none 样本多为平淡叙述，特征与带情感文本差异明显；但这也说明模型可能学到的是"微博口吻"而非"无情感"</li><li>朴素贝叶斯的中性类塌陷到 0.6989：它倾向于把中性样本分给高频类别，三类边界下最吃亏</li></ul></div>
           </div>
         </div>
         <div class="fb-slide">
-          <div class="fb-fig"><img src="/figures3/fig2_confusion.png" alt="实验图表" loading="lazy" alt="图6 各模型测试集混淆矩阵"></div>
+          <div class="fb-fig"><img src="/figures3/fig2_confusion.png" alt="图6 三分类混淆矩阵（4 个代表模型）" loading="lazy"></div>
           <div class="fb-cap"><b>图6</b> 三分类混淆矩阵（4 个代表模型）</div>
           <div class="fb-togs">
             <button class="fb-tog" aria-expanded="false" data-pan="5-0"><span class="ic">📖</span>名词解析<span class="n">3</span><span class="cr">&#9662;</span></button>
@@ -519,7 +519,7 @@ code { background:#eef1f5; padding:2px 6px; border-radius:4px; font-size:13px; }
           </div>
         </div>
         <div class="fb-slide">
-          <div class="fb-fig"><img src="/figures3/fig4_curves.png" alt="实验图表" loading="lazy" alt="图7 深度模型训练/验证曲线"></div>
+          <div class="fb-fig"><img src="/figures3/fig4_curves.png" alt="图7 深度模型损失曲线与验证集 Macro-F1" loading="lazy"></div>
           <div class="fb-cap"><b>图7</b> 深度模型损失曲线与验证集 Macro-F1</div>
           <div class="fb-togs">
             <button class="fb-tog" aria-expanded="false" data-pan="6-0"><span class="ic">📖</span>名词解析<span class="n">4</span><span class="cr">&#9662;</span></button>
@@ -549,7 +549,7 @@ code { background:#eef1f5; padding:2px 6px; border-radius:4px; font-size:13px; }
     <tr><td>酒店 / 商品评论</td><td>ChnSentiCorp</td><td>705</td><td>有</td><td>负 372 / 正 333 / 中 0</td><td id="acc-domain-评论"><b>0.8809</b></td></tr>
     <tr><td>社交媒体</td><td>weibo_senti_100k + Weibo 八类</td><td>2,271</td><td>有</td><td>负 624 / 正 659 / 中 988</td><td id="acc-domain-社交媒体"><b>0.9102</b></td></tr>
     <tr><td>其中：中性样本</td><td>Weibo 八类的 none 标注</td><td>988</td><td>有</td><td>中性 988</td><td id="acc-domain-中性"><b>93.4%</b> 识别正确</td></tr>
-    <tr><td>新闻 / 客观陈述</td><td>无标注语料</td><td>—</td><td>无</td><td>—</td><td style="color:#b9770e">未评估：缺带标注评测集</td></tr>
+    <tr><td>新闻 / 客观陈述（域外）</td><td>无标注，人工构造 81 条</td><td>81 条抽查</td><td>无</td><td>—</td><td style="color:#b9770e">无标签；实测 42 / 81 判中性（52%）</td></tr>
   </table>
   <p class="note">为什么中性类只能来自微博：中文公开语料里带"中性/无情感"标注的很少，ChnSentiCorp 只有正负两类。
   用微博的 none 标注补中性是最现实的选择，代价是模型学到的"中性"可能混入微博口语特征——
@@ -567,10 +567,10 @@ code { background:#eef1f5; padding:2px 6px; border-radius:4px; font-size:13px; }
 </section>
 
 </main>
-<footer>软件工程课程设计 · 情感分析工作台 · v2.0 · 指标与图表均为真实实验结果，耗时数据为本次运行实测</footer>
+<footer>软件工程课程设计 · 情感分析工作台 · v2.1 · 指标与图表均为真实实验结果，耗时数据为本次运行实测</footer>
 
 <script>
-const VER = "v2.0";
+const VER = "v2.1";
 
 const SAMPLES = [
   {k: "影评", t: "电影前半段节奏拖沓，但结局的反转把情绪拉回来了，值得一看"},
