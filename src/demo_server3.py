@@ -169,10 +169,14 @@ def _text_stat(text):
 
 def _status(stat, prob_vecs):
     """prob_vecs: 每个模型的三类概率列表。"""
-    if stat["n_char"] == 0 or stat["n_token"] == 0:
+    if stat["n_char"] == 0:
         return {"code": "empty", "label": "无有效文本",
                 "detail": "清洗后没有剩下任何中英文内容（可能全是表情、标点或链接），"
                           "模型拿不到可分析的词，因此不给判断。"}
+    if stat["n_token"] == 0:
+        return {"code": "empty", "label": "无有效文本",
+                "detail": "清洗后只剩语气词 / 笑声 / 停用词（如“哈”“啊”），"
+                          "没有可用的情感线索，模型拿不到可分析的内容，因此不给判断。"}
     if stat["n_token"] < MIN_TOKENS:
         return {"code": "too_short", "label": "有效文本不足",
                 "detail": f"清洗后只剩 {stat['n_token']} 个有效词，低于判断门槛（{MIN_TOKENS} 词）。"
