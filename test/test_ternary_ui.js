@@ -1,0 +1,24 @@
+// Offline parser/render regression checks. Real UI flow is also exercised in browser.
+const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert');
+const script=fs.readFileSync(path.join(__dirname,'../web/ternary.js'),'utf8');
+new vm.Script(script);
+const els={batchText:{value:''},count:{},batchResult:{},export:{},singleResult:{},importState:{}};
+const ctx={document:{getElementById:id=>els[id],querySelectorAll:()=>[]},location:{protocol:'http:'},setTimeout,Blob,URL};
+vm.createContext(ctx);
+vm.runInContext(script.slice(0,script.indexOf("\ndocument.querySelectorAll('[data-pane]')")),ctx);
+const parse=ctx.parseCsv;
+assert.equal(parse('\uFEFFtext,label\r\n"说明,内容",中性\r\n开心,1\r\n失望,0').labels.join(','),'2,1,0');
+assert.equal(parse('label,text\nneutral,"请解释""开心""\n这个词"').texts[0],'请解释"开心" 这个词');
+assert.equal(parse('text\n普通文本').labels,null);
+for(const source of ['text,label\n测试,','text,label\n测试,3','text,label\n测试,混合','text,label\n,2','text,label\n"测试,2'])assert.throws(()=>parse(source));
+const fixture=parse(fs.readFileSync(path.join(__dirname,'08_三分类真实标注测试集_30条.csv'),'utf8'));
+assert.equal(fixture.texts.length,30);assert.equal(new Set(fixture.labels).size,3);
+const item={text:'<img src=x onerror=alert(1)>',actual:2,label:2,status:'ok',display:'中性',agreement:4,correct:true,chunks:1,results:{char_svm:{label:0,scores:[.5,.2,.3],correct:false},textcnn:{label:2,scores:[.1,.2,.7],correct:true}}};
+ctx.fixture={items:[item],models:['char_svm','textcnn'],labeled:true,n:1,counts:[0,0,1],invalid:0,ties:0,evaluated_n:1,elapsed_ms:1,accuracy:1,per_model:{char_svm:{accuracy:0,errors:1,n:1},textcnn:{accuracy:1,errors:0,n:1}}};
+vm.runInContext('batchResult=fixture;renderBatch()',ctx);
+assert.ok(els.batchResult.innerHTML.includes('&lt;img'));
+assert.ok(els.batchResult.innerHTML.includes('中性得分'));
+vm.runInContext("activeFilter='model:char_svm'",ctx);assert.equal(ctx.filtered().length,1);
+vm.runInContext("activeFilter='model:textcnn'",ctx);assert.equal(ctx.filtered().length,0);
+vm.runInContext("activeFilter='2'",ctx);assert.equal(ctx.filtered().length,1);
+console.log('PASS: three-class CSV mapping, quoted fields, validation, XSS escaping, per-model filters.');

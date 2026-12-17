@@ -33,6 +33,8 @@ from config import DATA_PROC, LABEL_NAMES, MAX_LEN, RESULTS, ROOT
 from predict import load_model as load_dl, predict as predict_dl
 
 app = Flask(__name__, static_folder=None)
+from ternary_api import bp as ternary_bp
+app.register_blueprint(ternary_bp)
 
 MODEL_ORDER = ["bilstm", "textcnn", "lstm", "gru", "char_svm"]
 
@@ -225,6 +227,11 @@ def _clean_trace(raw):
 # ---------------- 路由 ----------------
 @app.get("/")
 def index():
+    return send_file(ROOT / "web" / "ternary.html")
+
+
+@app.get("/legacy")
+def legacy():
     return send_file(ROOT / "web" / "index.html")
 
 

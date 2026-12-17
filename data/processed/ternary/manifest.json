@@ -1,0 +1,122 @@
+{
+  "labels": [
+    "负面",
+    "正面",
+    "中性"
+  ],
+  "label_ids": {
+    "negative": 0,
+    "positive": 1,
+    "neutral": 2
+  },
+  "source_url": "https://github.com/scutcyr/CPED",
+  "source_commit": "1e4b81c28a123f22387e06664f37e5dc9322380f",
+  "source_sha256": {
+    "train_split.csv": "a58bcec943fe1f6c0c529405cf15fb8a0b63d7dd0b908f84ac3916bf7fff17bd",
+    "valid_split.csv": "f434a04d21640bb38c849f3e9598c2b7b2fbdb49be6a7365b2ae016019bd389b",
+    "test_split.csv": "f5b3e5aa7061ec68d7bbe203af7b1941a09c77abcfa7b95846532e331ffb4914"
+  },
+  "seed": 42,
+  "cped_cap_per_class": {
+    "train": 3000,
+    "valid": 400,
+    "test": 800
+  },
+  "annotation": "Original CPED annotations; no generated examples in training or reported evaluation.",
+  "limitations": "CPED labels use audiovisual/dialogue context; text-only predictions are not general-domain guarantees. Neutral labels are from CPED, so source/style confounding remains.",
+  "conflicting_texts_removed": 1155,
+  "duplicates_removed": 1342,
+  "counts": [
+    {
+      "source": "CPED",
+      "split": "test",
+      "label": 0,
+      "n": 800
+    },
+    {
+      "source": "CPED",
+      "split": "test",
+      "label": 1,
+      "n": 800
+    },
+    {
+      "source": "CPED",
+      "split": "test",
+      "label": 2,
+      "n": 800
+    },
+    {
+      "source": "CPED",
+      "split": "train",
+      "label": 0,
+      "n": 3000
+    },
+    {
+      "source": "CPED",
+      "split": "train",
+      "label": 1,
+      "n": 3000
+    },
+    {
+      "source": "CPED",
+      "split": "train",
+      "label": 2,
+      "n": 3000
+    },
+    {
+      "source": "CPED",
+      "split": "valid",
+      "label": 0,
+      "n": 400
+    },
+    {
+      "source": "CPED",
+      "split": "valid",
+      "label": 1,
+      "n": 400
+    },
+    {
+      "source": "CPED",
+      "split": "valid",
+      "label": 2,
+      "n": 400
+    },
+    {
+      "source": "ChnSentiCorp",
+      "split": "test",
+      "label": 0,
+      "n": 328
+    },
+    {
+      "source": "ChnSentiCorp",
+      "split": "test",
+      "label": 1,
+      "n": 481
+    },
+    {
+      "source": "ChnSentiCorp",
+      "split": "train",
+      "label": 0,
+      "n": 3880
+    },
+    {
+      "source": "ChnSentiCorp",
+      "split": "train",
+      "label": 1,
+      "n": 4353
+    },
+    {
+      "source": "ChnSentiCorp",
+      "split": "valid",
+      "label": 0,
+      "n": 352
+    },
+    {
+      "source": "ChnSentiCorp",
+      "split": "valid",
+      "label": 1,
+      "n": 487
+    }
+  ],
+  "dataset_sha256": "512273bb618b5c6aef36b7e570222c930360a672d992ee60f5e7705342d6bf3f"
+}
