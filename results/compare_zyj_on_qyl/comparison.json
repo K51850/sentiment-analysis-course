@@ -1,0 +1,68 @@
+{
+  "note": "两边在同一份 qyl dataset3.csv(test 2976 条)上训练与评估,标签映射一致(0负面1正面2中性)。zyj 模型按其原生字符级架构/超参复现;qyl 为其原生实现。",
+  "test_size": 2976,
+  "rows": [
+    {
+      "model": "char_svm",
+      "qyl_name": "TF-IDF(字符)+SVM",
+      "zyj_acc": 0.838,
+      "qyl_acc": 0.9032,
+      "acc_diff": -0.0652,
+      "zyj_macro_f1": 0.8378,
+      "qyl_macro_f1": 0.9031,
+      "f1_diff": -0.0653
+    },
+    {
+      "model": "textcnn",
+      "qyl_name": "TextCNN",
+      "zyj_acc": 0.8306,
+      "qyl_acc": 0.8495,
+      "acc_diff": -0.0189,
+      "zyj_macro_f1": 0.8306,
+      "qyl_macro_f1": 0.8493,
+      "f1_diff": -0.0187
+    },
+    {
+      "model": "lstm",
+      "qyl_name": "LSTM",
+      "zyj_acc": 0.8221,
+      "qyl_acc": 0.8471,
+      "acc_diff": -0.025,
+      "zyj_macro_f1": 0.8197,
+      "qyl_macro_f1": 0.8461,
+      "f1_diff": -0.0264
+    },
+    {
+      "model": "bilstm",
+      "qyl_name": "BiLSTM",
+      "zyj_acc": 0.8309,
+      "qyl_acc": 0.8525,
+      "acc_diff": -0.0216,
+      "zyj_macro_f1": 0.8309,
+      "qyl_macro_f1": 0.8515,
+      "f1_diff": -0.0206
+    },
+    {
+      "model": "gru",
+      "qyl_name": "GRU",
+      "zyj_acc": 0.8353,
+      "qyl_acc": 0.8417,
+      "acc_diff": -0.0064,
+      "zyj_macro_f1": 0.8357,
+      "qyl_macro_f1": 0.8413,
+      "f1_diff": -0.0056
+    }
+  ],
+  "zyj_best": {
+    "by_acc": "char_svm",
+    "acc": 0.838,
+    "by_f1": "char_svm",
+    "f1": 0.8378
+  },
+  "qyl_best": {
+    "by_acc": "char_svm",
+    "acc": 0.9032,
+    "by_f1": "char_svm",
+    "f1": 0.9031
+  }
+}
